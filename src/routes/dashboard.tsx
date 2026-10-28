@@ -54,9 +54,9 @@ function Dashboard() {
               </Panel>
               <Panel title="Pipeline">
                 <div className="flex h-48 items-center">
-                  <ResponsiveContainer width="55%" height="100%">
+                  <ResponsiveContainer width="55%" height={180}>
                     <PieChart>
-                      <Pie data={pipeline} dataKey="value" innerRadius={40} outerRadius={70} paddingAngle={2}>
+                      <Pie data={pipeline} dataKey="value" cx="50%" cy="50%" isAnimationActive={false} innerRadius={40} outerRadius={70} paddingAngle={2}>
                         {pipeline.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}
                       </Pie>
                     </PieChart>
