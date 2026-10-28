@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bar, BarChart, ResponsiveContainer, XAxis, Tooltip, Cell, PieChart, Pie } from "recharts";
+import { ResponsiveContainer, Cell, PieChart, Pie } from "recharts";
 import { AppShell, Panel } from "@/components/AppShell";
 import { AiBar } from "@/components/AiBar";
+import { Cookbook } from "@/components/Cookbook";
 import { Calendar } from "@/components/ui/calendar";
-import { clients, events, weeklyActivity, STAGES } from "@/lib/mock-data";
+import { clients, events, STAGES } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -26,6 +27,7 @@ function Dashboard() {
     <AppShell>
       <div className="space-y-6">
         <AiBar />
+        <Cookbook />
         <div className="grid gap-6 lg:grid-cols-3">
           <Panel title="Calendar">
             <Calendar mode="single" selected={new Date()} className="mx-auto p-0" />
@@ -39,19 +41,7 @@ function Dashboard() {
             </ul>
           </Panel>
           <div className="space-y-6 lg:col-span-2">
-            <div className="grid gap-6 md:grid-cols-2">
-              <Panel title="Activity">
-                <div className="h-48">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={weeklyActivity}>
-                      <XAxis dataKey="day" axisLine={false} tickLine={false} fontSize={12} />
-                      <Tooltip cursor={{ fill: "var(--muted)" }} />
-                      <Bar dataKey="calls" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="meetings" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </Panel>
+            <div className="grid gap-6">
               <Panel title="Pipeline">
                 <div className="flex h-48 items-center">
                   <ResponsiveContainer width="55%" height={180}>
