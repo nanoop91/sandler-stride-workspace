@@ -27,7 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-7xl items-center gap-10 px-6 py-3">
           <Logo light />
           <nav className="flex gap-1">
-            {tabs.map((t) => (
+            {[...tabs, ...(session?.role === "manager" ? [{ to: "/team", label: "Team" } as const] : [])].map((t) => (
               <Link
                 key={t.to}
                 to={t.to}
