@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- All CRM/client data comes from `src/lib/mock-data.ts` until a real CRM is wired in; swap the source there so pages stay unchanged.
