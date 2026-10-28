@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { clearSession, loadSession, type Session } from "@/lib/session";
 
 const tabs = [
   { to: "/dashboard", label: "Dashboard" },
@@ -18,6 +19,8 @@ export function Logo({ light = false }: { light?: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const [session, setSession] = useState<Session | null>(null);
+  useEffect(() => setSession(loadSession()), []);
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-primary">
@@ -35,9 +38,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
+          {session && (
+            <span className="ml-auto flex items-center gap-2 text-sm text-primary-foreground">
+              {session.name}
+              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">
+                {session.role === "manager" ? "Manager" : "Sales Rep"}
+              </span>
+            </span>
+          )}
           <button
-            onClick={() => navigate({ to: "/" })}
-            className="ml-auto text-sm text-primary-foreground/70 hover:text-primary-foreground"
+            onClick={() => {
+              clearSession();
+              navigate({ to: "/", replace: true });
+            }}
+            className={`${session ? "" : "ml-auto "}text-sm text-primary-foreground/70 hover:text-primary-foreground`}
           >
             Sign out
           </button>
