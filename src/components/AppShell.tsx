@@ -1,0 +1,67 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+
+const tabs = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/accounts", label: "Accounts" },
+  { to: "/workspace", label: "Workspace" },
+] as const;
+
+export function Logo({ light = false }: { light?: boolean }) {
+  return (
+    <span className={`flex items-center gap-2 text-xl font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-accent-foreground text-sm">M</span>
+      Mercury
+    </span>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const navigate = useNavigate();
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="bg-primary">
+        <div className="mx-auto flex max-w-7xl items-center gap-10 px-6 py-3">
+          <Logo light />
+          <nav className="flex gap-1">
+            {tabs.map((t) => (
+              <Link
+                key={t.to}
+                to={t.to}
+                className="rounded-md px-4 py-2 text-sm font-semibold text-primary-foreground/70 transition-colors hover:text-primary-foreground"
+                activeProps={{ className: "bg-primary-foreground/10 !text-primary-foreground" }}
+              >
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+          <button
+            onClick={() => navigate({ to: "/" })}
+            className="ml-auto text-sm text-primary-foreground/70 hover:text-primary-foreground"
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
+    </div>
+  );
+}
+
+export function Panel({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-xl bg-card p-5 shadow-sm ${className}`}>
+      {title && <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-primary">{title}</h2>}
+      {children}
+    </section>
+  );
+}
+
+export function StageBadge({ stage }: { stage: string }) {
+  const won = stage === "Closed Won";
+  return (
+    <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${won ? "bg-accent text-accent-foreground" : "bg-secondary text-primary"}`}>
+      {stage}
+    </span>
+  );
+}
