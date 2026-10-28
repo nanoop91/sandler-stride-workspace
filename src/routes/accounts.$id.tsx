@@ -95,7 +95,7 @@ function ClientWorkspace() {
         {["learn", "apply", "analyze"].map((t) => (
           <TabsContent key={t} value={t}>
             <Panel>
-              <p className="py-10 text-center text-sm text-muted-foreground capitalize">{t} tools coming soon.</p>
+              <p className="py-10 text-center text-sm text-muted-foreground"><span className="capitalize">{t}</span> tools coming soon.</p>
             </Panel>
           </TabsContent>
         ))}

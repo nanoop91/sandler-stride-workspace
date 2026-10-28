@@ -60,7 +60,7 @@ export function Panel({ title, children, className = "" }: { title?: string; chi
 export function StageBadge({ stage }: { stage: string }) {
   const won = stage === "Closed Won";
   return (
-    <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${won ? "bg-accent text-accent-foreground" : "bg-secondary text-primary"}`}>
+    <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${won ? "bg-accent text-accent-foreground" : "bg-primary/10 text-primary"}`}>
       {stage}
     </span>
   );

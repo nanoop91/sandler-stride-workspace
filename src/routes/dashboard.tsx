@@ -42,7 +42,7 @@ function Dashboard() {
             <div className="grid gap-6 md:grid-cols-2">
               <Panel title="Activity">
                 <div className="h-48">
-                  <ResponsiveContainer>
+                  <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={weeklyActivity}>
                       <XAxis dataKey="day" axisLine={false} tickLine={false} fontSize={12} />
                       <Tooltip cursor={{ fill: "var(--muted)" }} />
@@ -54,7 +54,7 @@ function Dashboard() {
               </Panel>
               <Panel title="Pipeline">
                 <div className="flex h-48 items-center">
-                  <ResponsiveContainer width="55%">
+                  <ResponsiveContainer width="55%" height="100%">
                     <PieChart>
                       <Pie data={pipeline} dataKey="value" innerRadius={40} outerRadius={70} paddingAngle={2}>
                         {pipeline.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}
