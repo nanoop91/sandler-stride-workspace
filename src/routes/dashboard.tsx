@@ -10,7 +10,10 @@ import { Cookbook } from "@/components/Cookbook";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
-import { clients, events, STAGES } from "@/lib/mock-data";
+import { STAGES } from "@/lib/mock-data";
+import { useClients, useEvents, removeEvent, fmtTime } from "@/lib/store";
+import { AddEventDialog } from "@/components/AddEventDialog";
+import { X } from "lucide-react";
 import { defaultLayout, loadLayout, move, saveLayout, toggleWide, type Layout, type WidgetId } from "@/lib/dashboard-layout";
 
 export const Route = createFileRoute("/dashboard")({
@@ -37,22 +40,40 @@ const LABELS: Record<WidgetId, string> = {
 };
 
 function CalendarWidget() {
+  const [day, setDay] = useState<Date>(new Date());
+  const all = useEvents();
+  const clients = useClients();
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const key = iso(day);
+  const list = all.filter((e) => e.date === key).sort((a, b) => a.time.localeCompare(b.time));
+  const busy = all.map((e) => new Date(`${e.date}T00:00`));
   return (
     <Panel title="Calendar">
-      <Calendar mode="single" selected={new Date()} className="mx-auto p-0" />
-      <ul className="mt-4 space-y-2 border-t border-border pt-4">
-        {events.map((e) => (
-          <li key={e.title} className="flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2 text-sm">
-            <span className="w-16 shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-center text-xs font-bold text-accent">{e.time}</span>
-            <span className="font-medium">{e.title}</span>
-          </li>
-        ))}
+      <Calendar mode="single" selected={day} onSelect={(d) => d && setDay(d)} modifiers={{ busy }} modifiersClassNames={{ busy: "font-extrabold text-accent" }} className="mx-auto p-0" />
+      <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+        <span className="text-xs font-bold text-primary">{day.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</span>
+        <AddEventDialog date={key} />
+      </div>
+      <ul className="mt-3 space-y-2">
+        {list.map((e) => {
+          const c = clients.find((x) => x.id === e.clientId);
+          return (
+            <li key={e.id} className="group/ev flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+              <span className="w-20 shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-center text-xs font-bold text-accent">{fmtTime(e.time)}</span>
+              <span className="flex-1 truncate font-medium">{e.title}</span>
+              {c && <Link to="/workspace/$id" params={{ id: c.id }} className="rounded-full bg-accent/10 px-2 text-xs font-semibold text-accent hover:bg-accent/20">{c.name}</Link>}
+              <button onClick={() => removeEvent(e.id)} aria-label={`Delete ${e.title}`} className="text-muted-foreground opacity-0 hover:text-destructive group-hover/ev:opacity-100"><X className="h-3.5 w-3.5" /></button>
+            </li>
+          );
+        })}
+        {!list.length && <li className="text-xs text-muted-foreground">No events.</li>}
       </ul>
     </Panel>
   );
 }
 
 function PipelineWidget() {
+  const clients = useClients();
   const pipeline = STAGES.map((s) => ({ name: s, value: clients.filter((c) => c.stage === s).length }));
   const total = clients.filter((c) => c.stage !== "Closed Won").reduce((a, c) => a + c.value, 0);
   return (

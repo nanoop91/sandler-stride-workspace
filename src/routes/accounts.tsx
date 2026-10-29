@@ -1,9 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Search, Link2, LayoutGrid, List } from "lucide-react";
+import { Search, Link2, LayoutGrid, List } from "lucide-react";
 import { AppShell, Panel, StageBadge } from "@/components/AppShell";
 import { AccountsBoard } from "@/components/AccountsBoard";
-import { clients, STAGES, type Client, type Stage } from "@/lib/mock-data";
+import { STAGES, type Stage } from "@/lib/mock-data";
+import { useClients } from "@/lib/store";
+import { AddClientDialog } from "@/components/AddClientDialog";
 
 export const Route = createFileRoute("/accounts")({
   head: () => ({
@@ -22,10 +24,12 @@ function Accounts() {
   const [q, setQ] = useState("");
   const [stage, setStage] = useState<string>("All");
   const [view, setView] = useState<"board" | "table">("board");
-  const [data, setData] = useState<Client[]>(clients);
+  const all = useClients();
+  const [stages, setStages] = useState<Record<string, Stage>>({});
+  const data = all.map((c) => (stages[c.id] ? { ...c, stage: stages[c.id]! } : c));
   // TODO: when GoHighLevel is connected, also push the stage change to the GHL opportunity.
   const moveStage = (id: string, s: Stage) =>
-    setData((d) => d.map((c) => (c.id === id ? { ...c, stage: s } : c)));
+    setStages((m) => ({ ...m, [id]: s }));
   const rows = data.filter(
     (c) => (view === "board" || stage === "All" || c.stage === stage) && c.name.toLowerCase().includes(q.toLowerCase()),
   );
@@ -47,9 +51,7 @@ function Accounts() {
         <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-primary">
           <Link2 className="h-4 w-4 text-accent" /> Connect GoHighLevel
         </button>
-        <button className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-          <Plus className="h-4 w-4" /> Add client
-        </button>
+        <AddClientDialog />
       </div>
       <Panel>
         <div className="mb-4 flex flex-wrap gap-3">
