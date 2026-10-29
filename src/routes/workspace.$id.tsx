@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { ArrowLeft, Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
-import { AppShell, Panel, StageBadge } from "@/components/AppShell";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
+import { Panel, StageBadge } from "@/components/AppShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getClient, STAGES } from "@/lib/mock-data";
 import { GATES, callsFor, missedGates, recommendedModules, gateScore, type Call } from "@/lib/sales-intel";
 
-export const Route = createFileRoute("/accounts/$id")({
+export const Route = createFileRoute("/workspace/$id")({
   loader: ({ params }) => {
     const client = getClient(params.id);
     if (!client) throw notFound();
@@ -38,10 +38,7 @@ function ClientWorkspace() {
   const missed = missedGates(call);
 
   return (
-    <AppShell>
-      <Link to="/accounts" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary">
-        <ArrowLeft className="h-4 w-4" /> Accounts
-      </Link>
+    <div className="min-w-0">
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <h1 className="text-3xl font-extrabold text-primary">{client.name}</h1>
         <StageBadge stage={client.stage} />
@@ -134,7 +131,7 @@ function ClientWorkspace() {
         <TabsContent value="apply"><Apply call={call} client={client.contact} /></TabsContent>
         <TabsContent value="analyze"><Analyze call={call} /></TabsContent>
       </Tabs>
-    </AppShell>
+    </div>
   );
 }
 
