@@ -1,5 +1,5 @@
 // Dashboard widget order + visibility, saved in the browser for now.
-export const WIDGETS = ["ai", "cookbook", "calendar", "pipeline", "steps"] as const;
+export const WIDGETS = ["ai", "cookbook", "learn", "calendar", "pipeline", "steps"] as const;
 export type WidgetId = (typeof WIDGETS)[number];
 export type Layout = { order: WidgetId[]; hidden: WidgetId[] };
 

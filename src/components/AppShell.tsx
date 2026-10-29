@@ -64,8 +64,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 export function Panel({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-xl bg-card p-5 shadow-sm ${className}`}>
-      {title && <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-primary">{title}</h2>}
+    <section className={`h-full rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)] ${className}`}>
+      {title && <h2 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><span className="h-3 w-1 rounded-full bg-accent" />{title}</h2>}
       {children}
     </section>
   );
