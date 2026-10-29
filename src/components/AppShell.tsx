@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { clearSession, loadSession, type Session } from "@/lib/session";
+import logo from "@/assets/stride-logo.png.asset.json";
 
 const tabs = [
   { to: "/dashboard", label: "Dashboard" },
@@ -8,10 +9,15 @@ const tabs = [
   { to: "/workspace", label: "Workspace" },
 ] as const;
 
+// The logo file is white; on light backgrounds it is tinted navy via CSS mask.
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className={`flex items-center gap-2 text-xl font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}>
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-accent-foreground text-sm">M</span>
+      <span
+        aria-hidden
+        className="h-8 w-8 bg-current"
+        style={{ WebkitMask: `url(${logo.url}) center/contain no-repeat`, mask: `url(${logo.url}) center/contain no-repeat` }}
+      />
       Stride
     </span>
   );
