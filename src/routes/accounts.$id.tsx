@@ -34,7 +34,7 @@ function ClientWorkspace() {
   const calls = callsFor(client.id, client.synopsis, client.nextSteps);
   const [callIdx, setCallIdx] = useState(calls.length - 1);
   const [done, setDone] = useState<Record<string, boolean>>({});
-  const call = calls[callIdx];
+  const call = calls[callIdx] ?? calls[0]!;
   const missed = missedGates(call);
 
   return (
