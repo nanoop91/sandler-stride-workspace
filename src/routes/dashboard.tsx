@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ResponsiveContainer, Cell, PieChart, Pie } from "recharts";
-import { GripVertical, LayoutGrid, RotateCcw } from "lucide-react";
+import { GripVertical, LayoutGrid, RotateCcw, GraduationCap, ExternalLink, Clock, Sparkles } from "lucide-react";
+import { CALLS, recommendedModules, GATES } from "@/lib/sales-intel";
 import { AppShell, Panel } from "@/components/AppShell";
 import { AiBar } from "@/components/AiBar";
 import { Cookbook } from "@/components/Cookbook";
@@ -33,6 +34,7 @@ const LABELS: Record<WidgetId, string> = {
   calendar: "Calendar",
   pipeline: "Pipeline",
   steps: "Next steps",
+  learn: "Growth Academy",
 };
 
 function CalendarWidget() {
@@ -41,9 +43,9 @@ function CalendarWidget() {
       <Calendar mode="single" selected={new Date()} className="mx-auto p-0" />
       <ul className="mt-4 space-y-2 border-t border-border pt-4">
         {events.map((e) => (
-          <li key={e.title} className="flex gap-3 text-sm">
-            <span className="w-16 shrink-0 font-semibold text-accent">{e.time}</span>
-            <span>{e.title}</span>
+          <li key={e.title} className="flex items-center gap-3 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+            <span className="w-16 shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-center text-xs font-bold text-accent">{e.time}</span>
+            <span className="font-medium">{e.title}</span>
           </li>
         ))}
       </ul>
@@ -53,21 +55,29 @@ function CalendarWidget() {
 
 function PipelineWidget() {
   const pipeline = STAGES.map((s) => ({ name: s, value: clients.filter((c) => c.stage === s).length }));
+  const total = clients.filter((c) => c.stage !== "Closed Won").reduce((a, c) => a + c.value, 0);
   return (
     <Panel title="Pipeline">
       <div className="flex h-48 items-center">
-        <ResponsiveContainer width="55%" height={180}>
+        <div className="relative h-[180px] w-[55%]">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-lg font-extrabold text-primary">${(total / 1000).toFixed(1)}k</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Open</span>
+        </div>
+        <ResponsiveContainer width="100%" height={180}>
           <PieChart>
-            <Pie data={pipeline} dataKey="value" cx="50%" cy="50%" isAnimationActive={false} innerRadius={40} outerRadius={70} paddingAngle={2}>
+            <Pie data={pipeline} dataKey="value" cx="50%" cy="50%" isAnimationActive={false} innerRadius={52} outerRadius={78} paddingAngle={3} cornerRadius={4} stroke="none">
               {pipeline.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <ul className="space-y-1 text-xs">
+        </div>
+        <ul className="space-y-1.5 text-xs">
           {pipeline.map((p, i) => (
             <li key={p.name} className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: COLORS[i] }} />
-              {p.name} · {p.value}
+              <span className="flex-1">{p.name}</span>
+              <span className="rounded-full bg-muted px-2 font-bold text-primary">{p.value}</span>
             </li>
           ))}
         </ul>
@@ -83,9 +93,11 @@ function StepsWidget() {
       <ul className="divide-y divide-border">
         {steps.map((s) => (
           <li key={s.id} className="flex items-center gap-3 py-3 text-sm">
-            <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" />
-            <span className="flex-1">{s.step}</span>
-            <Link to="/workspace/$id" params={{ id: s.id }} className="text-xs font-semibold text-accent hover:underline">
+            <label className="flex flex-1 cursor-pointer items-center gap-3">
+              <input type="checkbox" className="peer h-4 w-4 accent-[var(--accent)]" />
+              <span className="transition-colors peer-checked:text-muted-foreground peer-checked:line-through">{s.step}</span>
+            </label>
+            <Link to="/workspace/$id" params={{ id: s.id }} className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent hover:bg-accent/20">
               {s.client}
             </Link>
           </li>
@@ -95,12 +107,41 @@ function StepsWidget() {
   );
 }
 
+function LearnWidget() {
+  const call = CALLS.brightline[CALLS.brightline.length - 1];
+  const mods = recommendedModules(call).slice(0, 2);
+  return (
+    <section className="h-full overflow-hidden rounded-xl text-primary-foreground shadow-[var(--shadow-card)]" style={{ background: "var(--gradient-navy)" }}>
+      <div className="flex items-center gap-2 px-5 pt-5 text-xs font-bold uppercase tracking-widest">
+        <GraduationCap className="h-4 w-4 text-accent" /> Sandler Growth Academy
+        <span className="ml-auto flex items-center gap-1 rounded-full bg-accent/20 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Sparkles className="h-3 w-3" /> AI picked</span>
+      </div>
+      <div className="grid gap-3 p-5 md:grid-cols-2">
+        {mods.map((m) => (
+          <div key={m.id} className="flex flex-col rounded-lg bg-primary-foreground/10 p-4 backdrop-blur">
+            <div className="mb-1 flex items-center gap-2 text-[11px] text-primary-foreground/70">
+              <span className="rounded bg-accent px-1.5 py-0.5 font-bold text-accent-foreground">{GATES.find((g) => g.id === m.tag)?.label}</span>
+              <Clock className="h-3 w-3" /> {m.minutes} min
+            </div>
+            <h3 className="font-bold">{m.title}</h3>
+            <p className="mt-1 flex-1 text-xs text-primary-foreground/75">Skipped on Brightline's last call. {m.principle}</p>
+            <a href={m.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-fit items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-accent-foreground hover:opacity-90">
+              Launch lesson <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const RENDER: Record<WidgetId, () => ReactNode> = {
   ai: () => <AiBar />,
   cookbook: () => <Cookbook />,
   calendar: () => <CalendarWidget />,
   pipeline: () => <PipelineWidget />,
   steps: () => <StepsWidget />,
+  learn: () => <LearnWidget />,
 };
 
 // Half-width widgets sit side by side; the rest span the full row.
@@ -124,7 +165,7 @@ function Dashboard() {
     <AppShell>
       <div className="mb-4 flex justify-end">
         <Popover>
-          <PopoverTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary">
+          <PopoverTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary shadow-[var(--shadow-card)] hover:border-accent">
             <LayoutGrid className="h-4 w-4" /> Customize
           </PopoverTrigger>
           <PopoverContent align="end" className="w-60">
@@ -160,7 +201,7 @@ function Dashboard() {
               onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setDragging(w); }}
               onDragEnd={() => { setDragging(null); setOver(null); }}
               title="Drag to move"
-              className="absolute -left-5 top-3 z-10 cursor-grab text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+              className="absolute right-3 top-4 rounded p-0.5 hover:bg-muted z-10 cursor-grab text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
             >
               <GripVertical className="h-4 w-4" />
             </div>
