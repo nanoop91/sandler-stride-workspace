@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
 import { AppShell, Panel, StageBadge } from "@/components/AppShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getClient, STAGES } from "@/lib/mock-data";
+import { GATES, callsFor, missedGates, recommendedModules, gateScore, type Call } from "@/lib/sales-intel";
 
 export const Route = createFileRoute("/accounts/$id")({
   loader: ({ params }) => {
@@ -18,6 +20,8 @@ export const Route = createFileRoute("/accounts/$id")({
         { name: "description", content: `Workspace for ${name}.` },
         { property: "og:title", content: `${name} — Mercury` },
         { property: "og:description", content: `Workspace for ${name}.` },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
       ],
     };
   },
@@ -27,6 +31,12 @@ export const Route = createFileRoute("/accounts/$id")({
 function ClientWorkspace() {
   const { client } = Route.useLoaderData();
   const stageIdx = STAGES.indexOf(client.stage);
+  const calls = callsFor(client.id, client.synopsis, client.nextSteps);
+  const [callIdx, setCallIdx] = useState(calls.length - 1);
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const call = calls[callIdx] ?? calls[0]!;
+  const missed = missedGates(call);
+
   return (
     <AppShell>
       <Link to="/accounts" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary">
@@ -45,6 +55,21 @@ function ClientWorkspace() {
           </div>
         ))}
       </div>
+
+      {calls.length > 1 && (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-muted-foreground">As of</span>
+          {calls.map((c, i) => (
+            <button
+              key={c.id}
+              onClick={() => setCallIdx(i)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${i === callIdx ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-primary"}`}
+            >
+              {c.title} · {c.date}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Client info">
@@ -70,14 +95,27 @@ function ClientWorkspace() {
         <Panel title="AI synopsis" className="lg:col-span-2">
           <div className="flex gap-3">
             <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-            <p className="text-sm leading-relaxed">{client.synopsis}</p>
+            <div className="space-y-3">
+              <p className="text-sm leading-relaxed">{call.synopsis}</p>
+              {missed.length > 0 && (
+                <p className="text-xs font-semibold text-destructive">
+                  Skipped: {missed.map((g) => GATES.find((x) => x.id === g)?.label).join(", ")}
+                </p>
+              )}
+            </div>
           </div>
         </Panel>
         <Panel title="Next steps">
           <ul className="space-y-2 text-sm">
-            {client.nextSteps.map((s) => (
+            {call.nextSteps.map((s) => (
               <li key={s} className="flex items-center gap-3">
-                <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" /> {s}
+                <input
+                  type="checkbox"
+                  checked={!!done[s]}
+                  onChange={(e) => setDone({ ...done, [s]: e.target.checked })}
+                  className="h-4 w-4 accent-[var(--accent)]"
+                />
+                <span className={done[s] ? "text-muted-foreground line-through" : ""}>{s}</span>
               </li>
             ))}
           </ul>
@@ -92,14 +130,106 @@ function ClientWorkspace() {
             </TabsTrigger>
           ))}
         </TabsList>
-        {["learn", "apply", "analyze"].map((t) => (
-          <TabsContent key={t} value={t}>
-            <Panel>
-              <p className="py-10 text-center text-sm text-muted-foreground"><span className="capitalize">{t}</span> tools coming soon.</p>
-            </Panel>
-          </TabsContent>
-        ))}
+        <TabsContent value="learn"><Learn call={call} /></TabsContent>
+        <TabsContent value="apply"><Apply call={call} client={client.contact} /></TabsContent>
+        <TabsContent value="analyze"><Analyze call={call} /></TabsContent>
       </Tabs>
     </AppShell>
+  );
+}
+
+function Learn({ call }: { call: Call }) {
+  const missed = missedGates(call);
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {recommendedModules(call).map((m) => (
+        <Panel key={m.id}>
+          <div className="text-xs font-semibold uppercase text-accent">Sandler Growth Academy · {m.minutes} min</div>
+          <h3 className="mt-1 text-lg font-bold text-primary">{m.title}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {missed.includes(m.tag) ? `Recommended: this step was skipped on "${call.title}".` : "Recommended: next step in the process."}
+          </p>
+          <a href={m.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            Open lesson <ExternalLink className="h-4 w-4" />
+          </a>
+        </Panel>
+      ))}
+    </div>
+  );
+}
+
+function Apply({ call, client }: { call: Call; client: string }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {recommendedModules(call).map((m) => (
+        <Panel key={m.id} title={`Battlecard · ${m.title}`}>
+          <p className="text-sm italic text-muted-foreground">{m.principle}</p>
+          <div className="mt-4 text-xs font-semibold uppercase text-muted-foreground">Say to {client}</div>
+          <ul className="mt-2 space-y-2">
+            {m.prompts.map((p) => (
+              <li key={p} className="rounded-md bg-secondary p-3 text-sm">“{p}”</li>
+            ))}
+          </ul>
+        </Panel>
+      ))}
+    </div>
+  );
+}
+
+function Analyze({ call }: { call: Call }) {
+  if (!call.transcript.length) {
+    return <Panel><p className="py-10 text-center text-sm text-muted-foreground">No call recordings yet.</p></Panel>;
+  }
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Panel title="Sandler gate audit">
+        <div className="mb-4 text-3xl font-extrabold text-primary">{gateScore(call)}%</div>
+        <ul className="space-y-2 text-sm">
+          {GATES.map((g) => {
+            const v = call.gates[g.id];
+            return (
+              <li key={g.id} className="flex items-center gap-2">
+                {v === true ? <Check className="h-4 w-4 text-accent" /> : v === false ? <X className="h-4 w-4 text-destructive" /> : <Minus className="h-4 w-4 text-muted-foreground" />}
+                <span className={v === undefined ? "text-muted-foreground" : ""}>{g.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+          {[["Length", `${call.minutes}m`], ["Rep talk", `${call.talkRatio}%`], ["Mood", call.sentiment]].map(([k, v]) => (
+            <div key={k} className="rounded-md bg-secondary p-2">
+              <div className="text-sm font-bold text-primary">{v}</div>
+              <div className="text-[10px] text-muted-foreground">{k}</div>
+            </div>
+          ))}
+        </div>
+      </Panel>
+      <Panel title="Key moments">
+        <ul className="space-y-3 text-sm">
+          {call.moments.map((m) => (
+            <li key={m.at}>
+              <div className="text-xs font-semibold">
+                <span className={m.type === "Missed" || m.type === "Objection" ? "text-destructive" : "text-accent"}>{m.type}</span>
+                <span className="ml-2 text-muted-foreground">{m.at}</span>
+              </div>
+              <div>{m.text}</div>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+      <Panel title="Transcript">
+        <ul className="space-y-3 text-sm">
+          {call.transcript.map((l, i) => (
+            <li key={i} className={l.flag ? "border-l-2 border-accent pl-3" : "pl-3"}>
+              <div className="text-xs font-semibold text-primary">
+                {l.speaker}
+                {l.flag && <span className="ml-2 font-normal text-accent">{GATES.find((g) => g.id === l.flag)?.label}</span>}
+              </div>
+              <div>{l.text}</div>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
   );
 }
