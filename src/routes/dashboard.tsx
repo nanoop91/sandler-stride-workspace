@@ -154,22 +154,16 @@ function LearnWidget() {
 }
 
 const RENDER: Record<WidgetId, () => ReactNode> = {
-  ai: () => <AiBar />,
   cookbook: () => <Cookbook />,
   calendar: () => <CalendarWidget />,
   pipeline: () => <PipelineWidget />,
-  steps: () => <TodayWidget />,
   learn: () => <LearnWidget />,
 };
-
-// Half-width widgets sit side by side; the rest span the full row.
-const HALF: WidgetId[] = ["calendar", "pipeline", "steps"];
 
 function Dashboard() {
   const [layout, setLayout] = useState<Layout>(defaultLayout);
   const [ready, setReady] = useState(false);
   const [dragging, setDragging] = useState<WidgetId | null>(null);
-  const [over, setOver] = useState<WidgetId | null>(null);
 
   useEffect(() => { setLayout(loadLayout()); setReady(true); }, []);
   useEffect(() => { if (ready) saveLayout(layout); }, [layout, ready]);
@@ -181,9 +175,11 @@ function Dashboard() {
 
   return (
     <AppShell>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="min-w-[280px] flex-1"><AiBar /></div>
+        <StepsDrawer />
         <Popover>
-          <PopoverTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary shadow-[var(--shadow-card)] hover:border-accent">
+          <PopoverTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-primary shadow-[var(--shadow-card)] hover:border-accent">
             <LayoutGrid className="h-4 w-4" /> Customize
           </PopoverTrigger>
           <PopoverContent align="end" className="w-60">
@@ -202,33 +198,50 @@ function Dashboard() {
         </Popover>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {visible.map((w) => (
-          <div
-            key={w}
-            onDragOver={(e) => { e.preventDefault(); if (dragging) setOver(w); }}
-            onDrop={(e) => {
-              e.preventDefault();
-              if (dragging) setLayout((l) => ({ ...l, order: move(l.order, dragging, w) }));
-              setDragging(null); setOver(null);
-            }}
-            className={`group relative ${HALF.includes(w) ? "" : "lg:col-span-2"} ${dragging === w ? "opacity-40" : ""} ${over === w && dragging !== w ? "rounded-xl ring-2 ring-accent" : ""}`}
-          >
+      <div className="grid grid-flow-row-dense gap-6 lg:grid-cols-2">
+        {visible.map((w) => {
+          const wide = layout.wide.includes(w);
+          const isDragged = dragging === w;
+          return (
             <div
-              draggable
-              onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setDragging(w); }}
-              onDragEnd={() => { setDragging(null); setOver(null); }}
-              title="Drag to move"
-              className="absolute right-3 top-4 rounded p-0.5 hover:bg-muted z-10 cursor-grab text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+              key={w}
+              onDragOver={(e) => {
+                e.preventDefault();
+                // Reorder live so the other cards visibly shift into place.
+                if (dragging && dragging !== w) setLayout((l) => ({ ...l, order: move(l.order, dragging, w) }));
+              }}
+              onDrop={(e) => { e.preventDefault(); setDragging(null); }}
+              className={`group relative transition-all duration-200 ${wide ? "lg:col-span-2" : ""} ${dragging && !isDragged ? "scale-[0.98]" : ""}`}
             >
-              <GripVertical className="h-4 w-4" />
+              {isDragged && (
+                <div className="absolute inset-0 z-20 grid place-items-center rounded-xl border-2 border-dashed border-accent bg-accent/10 text-sm font-bold text-accent">
+                  Drop {LABELS[w]} here
+                </div>
+              )}
+              <div className="absolute right-3 top-4 z-30 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                <button
+                  onClick={() => setLayout((l) => toggleWide(l, w))}
+                  title={wide ? "Shrink" : "Expand"}
+                  className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+                >
+                  {wide ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </button>
+                <div
+                  draggable
+                  onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; setDragging(w); }}
+                  onDragEnd={() => setDragging(null)}
+                  title="Drag to move"
+                  className="cursor-grab rounded p-0.5 text-muted-foreground hover:bg-muted"
+                >
+                  <GripVertical className="h-4 w-4" />
+                </div>
+              </div>
+              <div className={`h-full ${isDragged ? "opacity-30" : ""}`}>{RENDER[w]()}</div>
             </div>
-            {RENDER[w]()}
-          </div>
-        ))}
-        {visible.length === 0 && <p className="text-sm text-muted-foreground">All widgets hidden. Use Customize to bring them back.</p>}
+          );
+        })}
+        {visible.length === 0 && <p className="text-sm text-muted-foreground">All cards hidden. Use Customize to bring them back.</p>}
       </div>
-      <StepsDrawer />
     </AppShell>
   );
 }
