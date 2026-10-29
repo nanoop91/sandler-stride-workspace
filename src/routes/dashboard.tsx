@@ -85,7 +85,7 @@ function StepsWidget() {
           <li key={s.id} className="flex items-center gap-3 py-3 text-sm">
             <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" />
             <span className="flex-1">{s.step}</span>
-            <Link to="/accounts/$id" params={{ id: s.id }} className="text-xs font-semibold text-accent hover:underline">
+            <Link to="/workspace/$id" params={{ id: s.id }} className="text-xs font-semibold text-accent hover:underline">
               {s.client}
             </Link>
           </li>

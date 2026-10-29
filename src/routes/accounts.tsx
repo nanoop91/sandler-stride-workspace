@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, Search, Link2 } from "lucide-react";
 import { AppShell, Panel, StageBadge } from "@/components/AppShell";
@@ -13,14 +13,8 @@ export const Route = createFileRoute("/accounts")({
       { property: "og:description", content: "Your clients, their stage and recent activity." },
     ],
   }),
-  component: AccountsLayout,
+  component: Accounts,
 });
-
-function AccountsLayout() {
-  const matchRoute = useMatchRoute();
-  if (matchRoute({ to: "/accounts/$id" })) return <Outlet />;
-  return <Accounts />;
-}
 
 function Accounts() {
   const navigate = useNavigate();
@@ -62,7 +56,7 @@ function Accounts() {
           </thead>
           <tbody className="divide-y divide-border">
             {rows.map((c) => (
-              <tr key={c.id} onClick={() => navigate({ to: "/accounts/$id", params: { id: c.id } })} className="cursor-pointer hover:bg-secondary/60">
+              <tr key={c.id} onClick={() => navigate({ to: "/workspace/$id", params: { id: c.id } })} className="cursor-pointer hover:bg-secondary/60">
                 <td className="py-3">
                   <div className="font-semibold text-primary">{c.name}</div>
                   <div className="text-xs text-muted-foreground">{c.contact}</div>
