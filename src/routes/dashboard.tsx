@@ -91,7 +91,7 @@ function PipelineWidget() {
 // Today's meetings paired with the open action for each client in them.
 function TodayWidget() {
   const { done, toggle } = useDoneSteps();
-  const match = (title: string) => clients.find((c) => title.includes(c.name.split(" ")[0]));
+  const match = (title: string) => clients.find((c) => title.includes(c.name.split(" ")[0] ?? c.name));
   return (
     <Panel title="Today">
       <ol className="relative space-y-4 border-l-2 border-accent/30 pl-5">
