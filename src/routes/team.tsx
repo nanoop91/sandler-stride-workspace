@@ -10,9 +10,9 @@ import { metrics, repScore, team } from "@/lib/team";
 export const Route = createFileRoute("/team")({
   head: () => ({
     meta: [
-      { title: "Team — Mercury" },
+      { title: "Team — Stride" },
       { name: "description", content: "Compare rep cookbook performance and accomplishments." },
-      { property: "og:title", content: "Team — Mercury" },
+      { property: "og:title", content: "Team — Stride" },
       { property: "og:description", content: "Compare rep cookbook performance and accomplishments." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

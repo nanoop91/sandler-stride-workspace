@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Sparkles, ArrowUp } from "lucide-react";
 
-export function AiBar({ placeholder = "Ask Mercury anything…" }: { placeholder?: string }) {
+export function AiBar({ placeholder = "Ask Stride anything…" }: { placeholder?: string }) {
   const [q, setQ] = useState("");
   const [sent, setSent] = useState<string | null>(null);
   return (

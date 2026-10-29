@@ -7,9 +7,9 @@ import { clients } from "@/lib/mock-data";
 export const Route = createFileRoute("/workspace")({
   head: () => ({
     meta: [
-      { title: "Workspace — Mercury" },
+      { title: "Workspace — Stride" },
       { name: "description", content: "Switch between clients and learn, apply and analyze in one place." },
-      { property: "og:title", content: "Workspace — Mercury" },
+      { property: "og:title", content: "Workspace — Stride" },
       { property: "og:description", content: "Switch between clients and learn, apply and analyze in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

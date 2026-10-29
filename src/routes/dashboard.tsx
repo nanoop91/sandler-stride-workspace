@@ -4,6 +4,8 @@ import { ResponsiveContainer, Cell, PieChart, Pie } from "recharts";
 import { GripVertical, LayoutGrid, RotateCcw, GraduationCap, ExternalLink, Clock, Sparkles } from "lucide-react";
 import { CALLS, recommendedModules, GATES, MODULES } from "@/lib/sales-intel";
 import { AppShell, Panel } from "@/components/AppShell";
+import { StepsDrawer } from "@/components/StepsDrawer";
+import { STEPS, useDoneSteps } from "@/lib/next-steps";
 import { AiBar } from "@/components/AiBar";
 import { Cookbook } from "@/components/Cookbook";
 import { Calendar } from "@/components/ui/calendar";
@@ -15,9 +17,9 @@ import { defaultLayout, loadLayout, move, saveLayout, type Layout, type WidgetId
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Mercury" },
+      { title: "Dashboard — Stride" },
       { name: "description", content: "Your day, pipeline and next steps at a glance." },
-      { property: "og:title", content: "Dashboard — Mercury" },
+      { property: "og:title", content: "Dashboard — Stride" },
       { property: "og:description", content: "Your day, pipeline and next steps at a glance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -33,7 +35,7 @@ const LABELS: Record<WidgetId, string> = {
   cookbook: "Cookbook",
   calendar: "Calendar",
   pipeline: "Pipeline",
-  steps: "Next steps",
+  steps: "Today",
   learn: "Growth Academy",
 };
 
@@ -86,23 +88,34 @@ function PipelineWidget() {
   );
 }
 
-function StepsWidget() {
-  const steps = clients.filter((c) => c.stage !== "Closed Won").map((c) => ({ id: c.id, client: c.name, step: c.nextSteps[0] }));
+// Today's meetings paired with the open action for each client in them.
+function TodayWidget() {
+  const { done, toggle } = useDoneSteps();
+  const match = (title: string) => clients.find((c) => title.includes(c.name.split(" ")[0] ?? c.name));
   return (
-    <Panel title="Next steps">
-      <ul className="divide-y divide-border">
-        {steps.map((s) => (
-          <li key={s.id} className="flex items-center gap-3 py-3 text-sm">
-            <label className="flex flex-1 cursor-pointer items-center gap-3">
-              <input type="checkbox" className="peer h-4 w-4 accent-[var(--accent)]" />
-              <span className="transition-colors peer-checked:text-muted-foreground peer-checked:line-through">{s.step}</span>
-            </label>
-            <Link to="/workspace/$id" params={{ id: s.id }} className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent hover:bg-accent/20">
-              {s.client}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <Panel title="Today">
+      <ol className="relative space-y-4 border-l-2 border-accent/30 pl-5">
+        {events.map((e) => {
+          const c = match(e.title);
+          const step = c ? STEPS.find((s) => s.clientId === c.id) : undefined;
+          return (
+            <li key={e.title} className="relative">
+              <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-card bg-accent" />
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-xs font-bold text-accent">{e.time}</span>
+                <span className="font-semibold text-primary">{e.title}</span>
+              </div>
+              {step && (
+                <label className="mt-1.5 flex cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+                  <input type="checkbox" checked={done.includes(step.id)} onChange={() => toggle(step.id)} className="h-4 w-4 accent-[var(--accent)]" />
+                  <span className={`flex-1 ${done.includes(step.id) ? "text-muted-foreground line-through" : ""}`}>{step.text}</span>
+                  <Link to="/workspace/$id" params={{ id: c!.id }} className="text-xs font-semibold text-accent hover:underline">Prep</Link>
+                </label>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </Panel>
   );
 }
@@ -145,7 +158,7 @@ const RENDER: Record<WidgetId, () => ReactNode> = {
   cookbook: () => <Cookbook />,
   calendar: () => <CalendarWidget />,
   pipeline: () => <PipelineWidget />,
-  steps: () => <StepsWidget />,
+  steps: () => <TodayWidget />,
   learn: () => <LearnWidget />,
 };
 
@@ -215,6 +228,7 @@ function Dashboard() {
         ))}
         {visible.length === 0 && <p className="text-sm text-muted-foreground">All widgets hidden. Use Customize to bring them back.</p>}
       </div>
+      <StepsDrawer />
     </AppShell>
   );
 }

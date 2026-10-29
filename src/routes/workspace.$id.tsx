@@ -16,9 +16,9 @@ export const Route = createFileRoute("/workspace/$id")({
     const name = loaderData?.client.name ?? "Client";
     return {
       meta: [
-        { title: `${name} — Mercury` },
+        { title: `${name} — Stride` },
         { name: "description", content: `Workspace for ${name}.` },
-        { property: "og:title", content: `${name} — Mercury` },
+        { property: "og:title", content: `${name} — Stride` },
         { property: "og:description", content: `Workspace for ${name}.` },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
