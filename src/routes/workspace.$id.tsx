@@ -3,7 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
 import { Panel, StageBadge } from "@/components/AppShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getClient, STAGES } from "@/lib/mock-data";
+import { getClient, STAGES, type Client } from "@/lib/mock-data";
 import { GATES, callsFor, missedGates, recommendedModules, gateScore, type Call } from "@/lib/sales-intel";
 
 export const Route = createFileRoute("/workspace/$id")({
@@ -30,6 +30,10 @@ export const Route = createFileRoute("/workspace/$id")({
 
 function ClientWorkspace() {
   const { client } = Route.useLoaderData();
+  return <ClientView key={client.id} client={client} />;
+}
+
+function ClientView({ client }: { client: Client }) {
   const stageIdx = STAGES.indexOf(client.stage);
   const calls = callsFor(client.id, client.synopsis, client.nextSteps);
   const [callIdx, setCallIdx] = useState(calls.length - 1);
