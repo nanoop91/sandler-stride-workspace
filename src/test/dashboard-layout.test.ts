@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { move } from "@/lib/dashboard-layout";
+import { defaultLayout, move, toggleWide } from "@/lib/dashboard-layout";
 
 describe("move", () => {
   it("moves a widget down onto a later one", () => {
-    expect(move(["ai", "cookbook", "calendar"], "ai", "calendar")).toEqual(["cookbook", "calendar", "ai"]);
+    expect(move(["cookbook", "learn", "calendar"], "cookbook", "calendar")).toEqual(["learn", "calendar", "cookbook"]);
   });
   it("moves a widget up onto an earlier one", () => {
-    expect(move(["ai", "cookbook", "calendar"], "calendar", "ai")).toEqual(["calendar", "ai", "cookbook"]);
+    expect(move(["cookbook", "learn", "calendar"], "calendar", "cookbook")).toEqual(["calendar", "cookbook", "learn"]);
+  });
+});
+
+describe("toggleWide", () => {
+  it("expands then shrinks a card", () => {
+    const wide = toggleWide(defaultLayout, "pipeline");
+    expect(wide.wide).toEqual(["pipeline"]);
+    expect(toggleWide(wide, "pipeline").wide).toEqual([]);
   });
 });
