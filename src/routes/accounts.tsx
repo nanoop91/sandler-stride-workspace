@@ -7,9 +7,9 @@ import { clients, STAGES } from "@/lib/mock-data";
 export const Route = createFileRoute("/accounts")({
   head: () => ({
     meta: [
-      { title: "Accounts — Mercury" },
+      { title: "Accounts — Stride" },
       { name: "description", content: "Your clients, their stage and recent activity." },
-      { property: "og:title", content: "Accounts — Mercury" },
+      { property: "og:title", content: "Accounts — Stride" },
       { property: "og:description", content: "Your clients, their stage and recent activity." },
     ],
   }),

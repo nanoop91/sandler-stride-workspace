@@ -15,9 +15,9 @@ import { defaultLayout, loadLayout, move, saveLayout, type Layout, type WidgetId
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Mercury" },
+      { title: "Dashboard — Stride" },
       { name: "description", content: "Your day, pipeline and next steps at a glance." },
-      { property: "og:title", content: "Dashboard — Mercury" },
+      { property: "og:title", content: "Dashboard — Stride" },
       { property: "og:description", content: "Your day, pipeline and next steps at a glance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

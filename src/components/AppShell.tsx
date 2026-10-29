@@ -12,7 +12,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className={`flex items-center gap-2 text-xl font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}>
       <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-accent-foreground text-sm">M</span>
-      Mercury
+      Stride
     </span>
   );
 }

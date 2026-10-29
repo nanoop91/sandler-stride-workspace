@@ -6,10 +6,10 @@ import { resolveAccount, saveSession } from "@/lib/session";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sign in — Mercury" },
-      { name: "description", content: "Sign in to Mercury, the AI sales enablement platform for SMB teams." },
-      { property: "og:title", content: "Sign in — Mercury" },
-      { property: "og:description", content: "Sign in to Mercury, the AI sales enablement platform for SMB teams." },
+      { title: "Sign in — Stride" },
+      { name: "description", content: "Sign in to Stride, the AI sales enablement platform for SMB teams." },
+      { property: "og:title", content: "Sign in — Stride" },
+      { property: "og:description", content: "Sign in to Stride, the AI sales enablement platform for SMB teams." },
     ],
   }),
   component: SignIn,
