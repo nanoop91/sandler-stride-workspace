@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Search, Link2 } from "lucide-react";
+import { Plus, Search, Link2, LayoutGrid, List } from "lucide-react";
 import { AppShell, Panel, StageBadge } from "@/components/AppShell";
-import { clients, STAGES } from "@/lib/mock-data";
+import { AccountsBoard } from "@/components/AccountsBoard";
+import { clients, STAGES, type Client, type Stage } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/accounts")({
   head: () => ({
@@ -20,13 +21,29 @@ function Accounts() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [stage, setStage] = useState<string>("All");
-  const rows = clients.filter(
-    (c) => (stage === "All" || c.stage === stage) && c.name.toLowerCase().includes(q.toLowerCase()),
+  const [view, setView] = useState<"board" | "table">("board");
+  const [data, setData] = useState<Client[]>(clients);
+  // TODO: when GoHighLevel is connected, also push the stage change to the GHL opportunity.
+  const moveStage = (id: string, s: Stage) =>
+    setData((d) => d.map((c) => (c.id === id ? { ...c, stage: s } : c)));
+  const rows = data.filter(
+    (c) => (view === "board" || stage === "All" || c.stage === stage) && c.name.toLowerCase().includes(q.toLowerCase()),
   );
   return (
     <AppShell>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-2xl font-extrabold text-primary">Accounts</h1>
+        <div className="flex rounded-lg bg-secondary p-1">
+          {([["board", "Board", LayoutGrid], ["table", "Table", List]] as const).map(([v, label, Icon]) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold ${view === v ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
+            >
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
+        </div>
         <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-primary">
           <Link2 className="h-4 w-4 text-accent" /> Connect GoHighLevel
         </button>
@@ -40,11 +57,16 @@ function Accounts() {
             <Search className="h-4 w-4 text-muted-foreground" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients" className="w-full bg-transparent py-2 text-sm outline-none" />
           </div>
-          <select value={stage} onChange={(e) => setStage(e.target.value)} className="rounded-lg bg-secondary px-3 text-sm text-primary outline-none">
-            <option>All</option>
-            {STAGES.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          {view === "table" && (
+            <select value={stage} onChange={(e) => setStage(e.target.value)} className="rounded-lg bg-secondary px-3 text-sm text-primary outline-none">
+              <option>All</option>
+              {STAGES.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          )}
         </div>
+        {view === "board" ? (
+          <AccountsBoard rows={rows} onMove={moveStage} />
+        ) : (
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -70,6 +92,7 @@ function Accounts() {
             ))}
           </tbody>
         </table>
+        )}
       </Panel>
     </AppShell>
   );
