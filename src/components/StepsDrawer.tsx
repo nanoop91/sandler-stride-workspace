@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CheckSquare, ChevronDown } from "lucide-react";
 import { STEPS, useDoneSteps } from "@/lib/next-steps";
-import { clients, events } from "@/lib/mock-data";
+import { useClients, useEvents, fmtTime } from "@/lib/store";
 
 // "Today & Next Steps" button that drops down a combined agenda + checklist.
 export function StepsDrawer() {
@@ -10,7 +10,10 @@ export function StepsDrawer() {
   const ref = useRef<HTMLDivElement>(null);
   const { done, toggle } = useDoneSteps();
   const left = STEPS.filter((s) => !done.includes(s.id)).length;
-  const match = (title: string) => clients.find((c) => title.includes(c.name.split(" ")[0] ?? c.name));
+  const clients = useClients();
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const events = useEvents().filter((e) => e.date === todayStr).sort((a, b) => a.time.localeCompare(b.time));
+  const match = (id?: string) => clients.find((c) => c.id === id);
 
   useEffect(() => {
     if (!open) return;
@@ -46,11 +49,11 @@ export function StepsDrawer() {
             <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><CalendarClock className="h-4 w-4 text-accent" /> Today</h3>
             <ol className="space-y-3 border-l-2 border-accent/30 pl-4">
               {events.map((e) => {
-                const c = match(e.title);
+                const c = match(e.clientId);
                 const step = c ? STEPS.find((s) => s.clientId === c.id) : undefined;
                 return (
-                  <li key={e.title}>
-                    <div className="text-sm"><span className="mr-2 text-xs font-bold text-accent">{e.time}</span><span className="font-semibold text-primary">{e.title}</span></div>
+                  <li key={e.id}>
+                    <div className="text-sm"><span className="mr-2 text-xs font-bold text-accent">{fmtTime(e.time)}</span><span className="font-semibold text-primary">{e.title}</span></div>
                     {c && <Link to="/workspace/$id" params={{ id: c.id }} className="text-xs font-semibold text-accent hover:underline">Prep {step ? "· " + step.text : ""}</Link>}
                   </li>
                 );

@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useClients } from "@/lib/store";
+import { AccountCookbook } from "@/components/AccountCookbook";
 import { Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
 import { Panel, StageBadge } from "@/components/AppShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,11 +9,8 @@ import { getClient, STAGES, type Client } from "@/lib/mock-data";
 import { GATES, callsFor, missedGates, recommendedModules, gateScore, type Call } from "@/lib/sales-intel";
 
 export const Route = createFileRoute("/workspace/$id")({
-  loader: ({ params }) => {
-    const client = getClient(params.id);
-    if (!client) throw notFound();
-    return { client };
-  },
+  // Manual clients live in the browser, so resolve the client in the component.
+  loader: ({ params }) => ({ id: params.id, client: getClient(params.id) }),
   head: ({ loaderData }) => {
     const name = loaderData?.client.name ?? "Client";
     return {
@@ -29,7 +28,9 @@ export const Route = createFileRoute("/workspace/$id")({
 });
 
 function ClientWorkspace() {
-  const { client } = Route.useLoaderData();
+  const { id } = Route.useLoaderData();
+  const client = useClients().find((c) => c.id === id);
+  if (!client) return <p className="text-sm text-muted-foreground">Client not found.</p>;
   return <ClientView key={client.id} client={client} />;
 }
 
@@ -121,6 +122,7 @@ function ClientView({ client }: { client: Client }) {
             ))}
           </ul>
         </Panel>
+        <AccountCookbook clientId={client.id} clientName={client.name} />
       </div>
 
       <Tabs defaultValue="learn" className="mt-6">

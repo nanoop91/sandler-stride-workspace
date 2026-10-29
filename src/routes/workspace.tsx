@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useParams } from "@tanstack/react-router
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { AppShell, StageBadge } from "@/components/AppShell";
-import { clients } from "@/lib/mock-data";
+import { useClients } from "@/lib/store";
 
 export const Route = createFileRoute("/workspace")({
   head: () => ({
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/workspace")({
 function Workspace() {
   const params = useParams({ strict: false }) as { id?: string };
   const [q, setQ] = useState("");
+  const clients = useClients();
   const rows = clients.filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <AppShell>
