@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ResponsiveContainer, Cell, PieChart, Pie } from "recharts";
 import { GripVertical, LayoutGrid, RotateCcw, GraduationCap, ExternalLink, Clock, Sparkles } from "lucide-react";
-import { CALLS, recommendedModules, GATES } from "@/lib/sales-intel";
+import { CALLS, recommendedModules, GATES, MODULES } from "@/lib/sales-intel";
 import { AppShell, Panel } from "@/components/AppShell";
 import { AiBar } from "@/components/AiBar";
 import { Cookbook } from "@/components/Cookbook";
@@ -109,22 +109,26 @@ function StepsWidget() {
 
 function LearnWidget() {
   const call = CALLS.brightline[CALLS.brightline.length - 1];
-  const mods = recommendedModules(call).slice(0, 2);
+  const picks = recommendedModules(call).map((m) => ({ m, why: "Skipped on Brightline's last call." }));
+  // Second pick: Up-Front Contracts are the cookbook behavior most often behind pace.
+  const ufc = MODULES.find((m) => m.tag === "ufc")!;
+  if (picks.length < 2) picks.push({ m: ufc, why: "Up-Front Contracts are behind weekly target." });
+  const mods = picks.slice(0, 2);
   return (
     <section className="h-full overflow-hidden rounded-xl text-primary-foreground shadow-[var(--shadow-card)]" style={{ background: "var(--gradient-navy)" }}>
       <div className="flex items-center gap-2 px-5 pt-5 text-xs font-bold uppercase tracking-widest">
         <GraduationCap className="h-4 w-4 text-accent" /> Sandler Growth Academy
-        <span className="ml-auto flex items-center gap-1 rounded-full bg-accent/20 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Sparkles className="h-3 w-3" /> AI picked</span>
+        <span className="ml-auto mr-6 flex items-center gap-1 rounded-full bg-accent/20 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Sparkles className="h-3 w-3" /> AI picked</span>
       </div>
       <div className="grid gap-3 p-5 md:grid-cols-2">
-        {mods.map((m) => (
+        {mods.map(({ m, why }) => (
           <div key={m.id} className="flex flex-col rounded-lg bg-primary-foreground/10 p-4 backdrop-blur">
             <div className="mb-1 flex items-center gap-2 text-[11px] text-primary-foreground/70">
               <span className="rounded bg-accent px-1.5 py-0.5 font-bold text-accent-foreground">{GATES.find((g) => g.id === m.tag)?.label}</span>
               <Clock className="h-3 w-3" /> {m.minutes} min
             </div>
             <h3 className="font-bold">{m.title}</h3>
-            <p className="mt-1 flex-1 text-xs text-primary-foreground/75">Skipped on Brightline's last call. {m.principle}</p>
+            <p className="mt-1 flex-1 text-xs text-primary-foreground/75">{why} {m.principle}</p>
             <a href={m.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-fit items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-xs font-bold text-accent-foreground hover:opacity-90">
               Launch lesson <ExternalLink className="h-3 w-3" />
             </a>
