@@ -1,18 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ResponsiveContainer, Cell, PieChart, Pie } from "recharts";
-import { GripVertical, LayoutGrid, RotateCcw, GraduationCap, ExternalLink, Clock, Sparkles } from "lucide-react";
+import { Maximize2, Minimize2, GripVertical, LayoutGrid, RotateCcw, GraduationCap, ExternalLink, Clock, Sparkles } from "lucide-react";
 import { CALLS, recommendedModules, GATES, MODULES } from "@/lib/sales-intel";
 import { AppShell, Panel } from "@/components/AppShell";
 import { StepsDrawer } from "@/components/StepsDrawer";
-import { STEPS, useDoneSteps } from "@/lib/next-steps";
 import { AiBar } from "@/components/AiBar";
 import { Cookbook } from "@/components/Cookbook";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { clients, events, STAGES } from "@/lib/mock-data";
-import { defaultLayout, loadLayout, move, saveLayout, type Layout, type WidgetId } from "@/lib/dashboard-layout";
+import { defaultLayout, loadLayout, move, saveLayout, toggleWide, type Layout, type WidgetId } from "@/lib/dashboard-layout";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -31,11 +30,9 @@ export const Route = createFileRoute("/dashboard")({
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 const LABELS: Record<WidgetId, string> = {
-  ai: "AI bar",
   cookbook: "Cookbook",
   calendar: "Calendar",
   pipeline: "Pipeline",
-  steps: "Today",
   learn: "Growth Academy",
 };
 
@@ -84,38 +81,6 @@ function PipelineWidget() {
           ))}
         </ul>
       </div>
-    </Panel>
-  );
-}
-
-// Today's meetings paired with the open action for each client in them.
-function TodayWidget() {
-  const { done, toggle } = useDoneSteps();
-  const match = (title: string) => clients.find((c) => title.includes(c.name.split(" ")[0] ?? c.name));
-  return (
-    <Panel title="Today">
-      <ol className="relative space-y-4 border-l-2 border-accent/30 pl-5">
-        {events.map((e) => {
-          const c = match(e.title);
-          const step = c ? STEPS.find((s) => s.clientId === c.id) : undefined;
-          return (
-            <li key={e.title} className="relative">
-              <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-card bg-accent" />
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-xs font-bold text-accent">{e.time}</span>
-                <span className="font-semibold text-primary">{e.title}</span>
-              </div>
-              {step && (
-                <label className="mt-1.5 flex cursor-pointer items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm">
-                  <input type="checkbox" checked={done.includes(step.id)} onChange={() => toggle(step.id)} className="h-4 w-4 accent-[var(--accent)]" />
-                  <span className={`flex-1 ${done.includes(step.id) ? "text-muted-foreground line-through" : ""}`}>{step.text}</span>
-                  <Link to="/workspace/$id" params={{ id: c!.id }} className="text-xs font-semibold text-accent hover:underline">Prep</Link>
-                </label>
-              )}
-            </li>
-          );
-        })}
-      </ol>
     </Panel>
   );
 }
