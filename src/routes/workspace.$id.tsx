@@ -12,7 +12,7 @@ export const Route = createFileRoute("/workspace/$id")({
   // Manual clients live in the browser, so resolve the client in the component.
   loader: ({ params }) => ({ id: params.id, client: getClient(params.id) }),
   head: ({ loaderData }) => {
-    const name = loaderData?.client.name ?? "Client";
+    const name = loaderData?.client?.name ?? "Client";
     return {
       meta: [
         { title: `${name} — Stride` },

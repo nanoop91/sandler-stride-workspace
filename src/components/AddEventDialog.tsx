@@ -13,7 +13,7 @@ export function AddEventDialog({ date }: { date: string }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.title.trim()) return;
-    addEvent({ title: f.title.trim(), date: f.date, time: f.time, clientId: f.clientId || undefined });
+    addEvent({ title: f.title.trim(), date: f.date, time: f.time, ...(f.clientId ? { clientId: f.clientId } : {}) });
     setOpen(false);
     setF({ title: "", date, time: "10:00", clientId: "" });
   };
