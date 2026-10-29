@@ -4,6 +4,8 @@ import { ResponsiveContainer, Cell, PieChart, Pie } from "recharts";
 import { GripVertical, LayoutGrid, RotateCcw, GraduationCap, ExternalLink, Clock, Sparkles } from "lucide-react";
 import { CALLS, recommendedModules, GATES, MODULES } from "@/lib/sales-intel";
 import { AppShell, Panel } from "@/components/AppShell";
+import { StepsDrawer } from "@/components/StepsDrawer";
+import { STEPS, useDoneSteps } from "@/lib/next-steps";
 import { AiBar } from "@/components/AiBar";
 import { Cookbook } from "@/components/Cookbook";
 import { Calendar } from "@/components/ui/calendar";
@@ -33,7 +35,7 @@ const LABELS: Record<WidgetId, string> = {
   cookbook: "Cookbook",
   calendar: "Calendar",
   pipeline: "Pipeline",
-  steps: "Next steps",
+  steps: "Today",
   learn: "Growth Academy",
 };
 
@@ -156,7 +158,7 @@ const RENDER: Record<WidgetId, () => ReactNode> = {
   cookbook: () => <Cookbook />,
   calendar: () => <CalendarWidget />,
   pipeline: () => <PipelineWidget />,
-  steps: () => <StepsWidget />,
+  steps: () => <TodayWidget />,
   learn: () => <LearnWidget />,
 };
 
@@ -226,6 +228,7 @@ function Dashboard() {
         ))}
         {visible.length === 0 && <p className="text-sm text-muted-foreground">All widgets hidden. Use Customize to bring them back.</p>}
       </div>
+      <StepsDrawer />
     </AppShell>
   );
 }
