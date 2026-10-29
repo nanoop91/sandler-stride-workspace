@@ -108,8 +108,9 @@ function StepsWidget() {
 }
 
 function LearnWidget() {
-  const call = CALLS.brightline[CALLS.brightline.length - 1];
-  const picks = recommendedModules(call).map((m) => ({ m, why: "Skipped on Brightline's last call." }));
+  const calls = CALLS["brightline"] ?? [];
+  const call = calls[calls.length - 1];
+  const picks = (call ? recommendedModules(call) : []).map((m) => ({ m, why: "Skipped on Brightline's last call." }));
   // Second pick: Up-Front Contracts are the cookbook behavior most often behind pace.
   const ufc = MODULES.find((m) => m.tag === "ufc")!;
   if (picks.length < 2) picks.push({ m: ufc, why: "Up-Front Contracts are behind weekly target." });
