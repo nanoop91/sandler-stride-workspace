@@ -23,7 +23,7 @@ export function analyzeTranscript(raw: string, title: string, rep = "Rep"): Call
   const transcript = lines.map((l) => {
     const flag = (Object.keys(RULES) as GateId[]).find((g) => !gates[g] && RULES[g].test(l.text));
     if (flag) gates[flag] = true;
-    return { ...l, flag };
+    return flag ? { ...l, flag } : l;
   });
   (Object.keys(RULES) as GateId[]).forEach((g) => { if (!gates[g]) gates[g] = false; });
 
