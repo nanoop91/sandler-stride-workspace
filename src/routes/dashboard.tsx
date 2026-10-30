@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { STAGES } from "@/lib/mock-data";
 import { useClients, useEvents, removeEvent, fmtTime } from "@/lib/store";
 import { AddEventDialog } from "@/components/AddEventDialog";
+import { IntegrationsDialog } from "@/components/IntegrationsDialog";
 import { X } from "lucide-react";
 import { defaultLayout, loadLayout, move, saveLayout, toggleWide, type Layout, type WidgetId } from "@/lib/dashboard-layout";
 
@@ -62,7 +63,7 @@ function CalendarWidget() {
               <span className="w-20 shrink-0 rounded-md bg-accent/15 px-2 py-0.5 text-center text-xs font-bold text-accent">{fmtTime(e.time)}</span>
               <span className="flex-1 truncate font-medium">{e.title}</span>
               {c && <Link to="/workspace/$id" params={{ id: c.id }} className="rounded-full bg-accent/10 px-2 text-xs font-semibold text-accent hover:bg-accent/20">{c.name}</Link>}
-              <button onClick={() => removeEvent(e.id)} aria-label={`Delete ${e.title}`} className="text-muted-foreground opacity-0 hover:text-destructive group-hover/ev:opacity-100"><X className="h-3.5 w-3.5" /></button>
+              {!e.source && <button onClick={() => removeEvent(e.id)} aria-label={`Delete ${e.title}`} className="text-muted-foreground opacity-0 hover:text-destructive group-hover/ev:opacity-100"><X className="h-3.5 w-3.5" /></button>}
             </li>
           );
         })}
@@ -164,6 +165,7 @@ function Dashboard() {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="min-w-[280px] flex-1"><AiBar /></div>
         <StepsDrawer />
+        <IntegrationsDialog />
         <Popover>
           <PopoverTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-primary shadow-[var(--shadow-card)] hover:border-accent">
             <LayoutGrid className="h-4 w-4" /> Customize

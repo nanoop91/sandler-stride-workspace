@@ -1,6 +1,24 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useClients } from "@/lib/store";
+import { useClients, useEvents, fmtTime } from "@/lib/store";
+
+function ClientMeetings({ clientId }: { clientId: string }) {
+  const list = useEvents().filter((e) => e.clientId === clientId && e.source).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (!list.length) return null;
+  return (
+    <div className="mt-4 border-t border-border pt-3">
+      <p className="mb-2 text-xs font-bold uppercase tracking-widest text-primary">From your calendar</p>
+      <ul className="space-y-2 text-sm">
+        {list.map((e) => (
+          <li key={e.id}>
+            <span className="mr-2 text-xs font-bold text-accent">{e.date.slice(5)} {fmtTime(e.time)}</span>{e.title}
+            {e.action && <div className="ml-1 text-xs text-muted-foreground">→ {e.action}</div>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 import { AccountCookbook } from "@/components/AccountCookbook";
 import { Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
 import { Panel, StageBadge } from "@/components/AppShell";
@@ -121,6 +139,7 @@ function ClientView({ client }: { client: Client }) {
               </li>
             ))}
           </ul>
+          <ClientMeetings clientId={client.id} />
         </Panel>
         <AccountCookbook clientId={client.id} clientName={client.name} />
       </div>
