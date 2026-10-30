@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useImportedCalls } from "@/lib/transcript-import";
+import { ImportTranscriptDialog } from "@/components/ImportTranscriptDialog";
 import { createFileRoute } from "@tanstack/react-router";
 import { useClients, useEvents, fmtTime } from "@/lib/store";
 
@@ -54,8 +56,12 @@ function ClientWorkspace() {
 
 function ClientView({ client }: { client: Client }) {
   const stageIdx = STAGES.indexOf(client.stage);
-  const calls = callsFor(client.id, client.synopsis, client.nextSteps);
-  const [callIdx, setCallIdx] = useState(calls.length - 1);
+  const imported = useImportedCalls(client.id);
+  const base = callsFor(client.id, client.synopsis, client.nextSteps);
+  const calls = imported.length ? [...base.filter((c) => c.transcript.length), ...imported] : base;
+  const [callIdx, setCallIdx] = useState(base.length - 1);
+  const [jumpLast, setJumpLast] = useState(false);
+  useEffect(() => { if (jumpLast) { setCallIdx(calls.length - 1); setJumpLast(false); } }, [jumpLast, calls.length]);
   const [done, setDone] = useState<Record<string, boolean>>({});
   const call = calls[callIdx] ?? calls[0]!;
   const missed = missedGates(call);
@@ -154,7 +160,10 @@ function ClientView({ client }: { client: Client }) {
         </TabsList>
         <TabsContent value="learn"><Learn call={call} /></TabsContent>
         <TabsContent value="apply"><Apply call={call} client={client.contact} /></TabsContent>
-        <TabsContent value="analyze"><Analyze call={call} /></TabsContent>
+        <TabsContent value="analyze">
+          <div className="mb-4 flex justify-end"><ImportTranscriptDialog clientId={client.id} onImported={() => setJumpLast(true)} /></div>
+          <Analyze call={call} />
+        </TabsContent>
       </Tabs>
     </div>
   );
