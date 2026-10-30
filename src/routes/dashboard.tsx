@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { STAGES } from "@/lib/mock-data";
 import { useClients, useEvents, removeEvent, fmtTime } from "@/lib/store";
 import { AddEventDialog } from "@/components/AddEventDialog";
+import { IntegrationsDialog } from "@/components/IntegrationsDialog";
 import { X } from "lucide-react";
 import { defaultLayout, loadLayout, move, saveLayout, toggleWide, type Layout, type WidgetId } from "@/lib/dashboard-layout";
 
@@ -164,6 +165,7 @@ function Dashboard() {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="min-w-[280px] flex-1"><AiBar /></div>
         <StepsDrawer />
+        <IntegrationsDialog />
         <Popover>
           <PopoverTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-primary shadow-[var(--shadow-card)] hover:border-accent">
             <LayoutGrid className="h-4 w-4" /> Customize

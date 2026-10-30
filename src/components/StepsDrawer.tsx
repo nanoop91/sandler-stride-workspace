@@ -54,7 +54,7 @@ export function StepsDrawer() {
                 return (
                   <li key={e.id}>
                     <div className="text-sm"><span className="mr-2 text-xs font-bold text-accent">{fmtTime(e.time)}</span><span className="font-semibold text-primary">{e.title}</span></div>
-                    {c && <Link to="/workspace/$id" params={{ id: c.id }} className="text-xs font-semibold text-accent hover:underline">Prep {step ? "· " + step.text : ""}</Link>}
+                    {c && <Link to="/workspace/$id" params={{ id: c.id }} className="text-xs font-semibold text-accent hover:underline">Prep {e.action ? "· " + e.action : step ? "· " + step.text : ""}</Link>}
                   </li>
                 );
               })}

@@ -2,6 +2,7 @@
 // Mock CRM data stays in mock-data.ts; manual entries are layered on top.
 import { useEffect, useState } from "react";
 import { clients as mockClients, type Client, type Stage } from "@/lib/mock-data";
+import { useIntegrations } from "@/lib/integrations";
 
 export type CalEvent = { id: string; date: string; time: string; title: string; clientId?: string };
 
@@ -83,7 +84,13 @@ export function addClient(input: NewClient) {
 export const isManual = (id: string) => manualClients().some((c) => c.id === id);
 
 export const loadEvents = () => read<CalEvent[]>(EVENTS_KEY, seedEvents());
-export const useEvents = () => useSync(loadEvents, seedEvents());
+const useLocalEvents = () => useSync(loadEvents, seedEvents());
+// Manual events plus sales meetings synced from the user's connected calendars.
+export const useEvents = (): (CalEvent & { source?: string; action?: string })[] => {
+  const local = useLocalEvents();
+  const { synced } = useIntegrations();
+  return [...local, ...synced];
+};
 export function addEvent(e: Omit<CalEvent, "id">) {
   write(EVENTS_KEY, [...loadEvents(), { ...e, id: crypto.randomUUID() }]);
 }
