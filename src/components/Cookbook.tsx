@@ -41,7 +41,7 @@ export function Cookbook() {
     ? Array.from({ length: 6 }, (_, i) => shift(week, i - 5)).map((k) => ({ week: k.slice(5), score: score(state.metrics, state.weeks[k]) }))
     : Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5)).map((k) => ({ week: k.slice(5), score: monthScore(state.metrics, monthTotals(state, k), monthDays(k).length) }));
   const monthLabel = new Date(month + "-01T12:00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  const mcell = "w-9 rounded bg-secondary px-0.5 py-1 text-center text-xs outline-none focus:ring-2 focus:ring-accent";
+  const weeksOfMonth = [...new Set(days.map((d) => d.week))];
 
   const cell = "w-14 rounded-md bg-secondary px-2 py-1 text-center text-sm outline-none focus:ring-2 focus:ring-accent";
 
@@ -75,12 +75,12 @@ export function Cookbook() {
       <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
         <div className="overflow-x-auto">
           {mode === "month" && !editing ? (
-            <table className="text-sm">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th className="pb-2 pr-2 text-left font-semibold uppercase tracking-wider">Behavior</th>
-                  {days.map((d) => <th key={d.date} className="pb-2 font-semibold">{d.day}</th>)}
-                  <th className="pb-2 pl-2 text-right font-semibold uppercase tracking-wider">Total</th>
+                <tr className="text-xs uppercase tracking-wider text-muted-foreground">
+                  <th className="pb-2 text-left font-semibold">Behavior</th>
+                  {weeksOfMonth.map((w, i) => <th key={w} className="whitespace-nowrap px-1 pb-2 font-semibold">W{i + 1}</th>)}
+                  <th className="pb-2 text-right font-semibold">Month</th>
                 </tr>
               </thead>
               <tbody>
@@ -88,14 +88,16 @@ export function Cookbook() {
                   const t = mTotals[m.id] ?? 0, tg = monthTarget(m.target, days.length);
                   return (
                     <tr key={m.id}>
-                      <td className="whitespace-nowrap py-1 pr-2 font-medium">{m.name}</td>
-                      {days.map((d) => (
-                        <td key={d.date} className="px-px text-center">
-                          <input type="number" min={0} aria-label={`${m.name} ${d.date}`} value={state.weeks[d.week]?.[m.id]?.[d.idx] || ""} placeholder="0"
-                            onChange={(e) => setCount(m.id, d.idx, +e.target.value, d.week)} className={mcell} />
+                      <td className="py-2 pr-2 font-medium">{m.name}</td>
+                      {weeksOfMonth.map((w) => (
+                        <td key={w} className="text-center text-muted-foreground">
+                          {days.filter((d) => d.week === w).reduce((a, d) => a + (state.weeks[w]?.[m.id]?.[d.idx] || 0), 0)}
                         </td>
                       ))}
-                      <td className={`whitespace-nowrap pl-2 text-right font-semibold ${t >= tg ? "text-accent" : "text-primary"}`}>{t}/{tg}</td>
+                      <td className="w-28 pl-2 text-right">
+                        <div className={`font-semibold ${t >= tg ? "text-accent" : "text-primary"}`}>{t}/{tg}</div>
+                        <div className="mt-1 h-1.5 rounded-full bg-secondary"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${tg ? Math.min(t / tg, 1) * 100 : 0}%` }} /></div>
+                      </td>
                     </tr>
                   );
                 })}
