@@ -11,7 +11,7 @@ export function IntegrationsDialog() {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader><DialogTitle className="text-primary">Integrations</DialogTitle></DialogHeader>
-        {(["Calendar", "Email"] as const).map((kind) => (
+        {(["Calendar", "Email", "Buyer intel"] as const).map((kind) => (
         <div key={kind}>
         <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">{kind}</h3>
         <ul className="space-y-2">

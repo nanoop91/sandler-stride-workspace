@@ -22,6 +22,9 @@ function ClientMeetings({ clientId }: { clientId: string }) {
   );
 }
 import { AccountCookbook } from "@/components/AccountCookbook";
+import { DiscBadge } from "@/components/DiscBadge";
+import { BuyerPersonalityCard } from "@/components/BuyerPersonalityCard";
+import { DEFAULT_DISC, guessDisc, resolveDisc, useClientDisc } from "@/lib/disc";
 import { Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
 import { Panel, StageBadge } from "@/components/AppShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -65,12 +68,17 @@ function ClientView({ client }: { client: Client }) {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const call = calls[callIdx] ?? calls[0]!;
   const missed = missedGates(call);
+  const { manual, save } = useClientDisc(client.id);
+  const lastImport = imported[imported.length - 1];
+  const guess = lastImport ? guessDisc(lastImport.transcript, lastImport.transcript[0]?.speaker) : null;
+  const disc = resolveDisc(manual, guess, DEFAULT_DISC[client.id]);
 
   return (
     <div className="min-w-0">
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <h1 className="text-3xl font-extrabold text-primary">{client.name}</h1>
         <StageBadge stage={client.stage} />
+        <DiscBadge disc={disc?.disc ?? null} auto={!!disc?.auto} onChange={save} />
       </div>
 
       <div className="mb-6 flex gap-1">
@@ -159,7 +167,7 @@ function ClientView({ client }: { client: Client }) {
           ))}
         </TabsList>
         <TabsContent value="learn"><Learn call={call} /></TabsContent>
-        <TabsContent value="apply"><Apply call={call} client={client.contact} /></TabsContent>
+        <TabsContent value="apply" className="space-y-4"><BuyerPersonalityCard disc={disc?.disc ?? null} contact={client.contact} /><Apply call={call} client={client.contact} /></TabsContent>
         <TabsContent value="analyze">
           <div className="mb-4 flex justify-end"><ImportTranscriptDialog clientId={client.id} onImported={() => setJumpLast(true)} /></div>
           <Analyze call={call} />
