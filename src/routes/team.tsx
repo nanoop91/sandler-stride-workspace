@@ -4,8 +4,8 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recha
 import { Award } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { loadSession } from "@/lib/session";
-import { total } from "@/lib/cookbook";
-import { metrics, repScore, team } from "@/lib/team";
+import { monthTarget, total } from "@/lib/cookbook";
+import { metrics, repMonth, repMonthScore, repScore, team, workdaysThisMonth } from "@/lib/team";
 
 export const Route = createFileRoute("/team")({
   head: () => ({
@@ -24,19 +24,32 @@ export const Route = createFileRoute("/team")({
 function Team() {
   const navigate = useNavigate();
   const [ok, setOk] = useState(false);
+  const [mode, setMode] = useState<"week" | "month">("week");
   useEffect(() => {
     if (loadSession()?.role === "manager") setOk(true);
     else navigate({ to: "/dashboard", replace: true });
   }, [navigate]);
   if (!ok) return null;
 
-  const rows = team.map((r) => ({ ...r, score: repScore(r) })).sort((a, b) => b.score - a.score);
+  const wd = workdaysThisMonth();
+  const tgt = (t: number) => (mode === "week" ? t : monthTarget(t, wd));
+  const rows = team.map((r) => {
+    const mt = repMonth(r);
+    return mode === "week"
+      ? { ...r, score: repScore(r), prev: r.lastWeekScore, val: (id: string) => total(r.week[id]) }
+      : { ...r, score: repMonthScore(r), prev: r.lastMonthScore, val: (id: string) => mt[id] ?? 0 };
+  }).sort((a, b) => b.score - a.score);
   const avg = Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length);
 
   return (
     <AppShell>
       <div className="mb-6 flex items-end justify-between">
         <h1 className="text-2xl font-extrabold text-primary">Team</h1>
+        <div className="ml-auto mr-4 flex rounded-lg bg-secondary p-1">
+          {(["week", "month"] as const).map((v) => (
+            <button key={v} onClick={() => setMode(v)} className={`rounded-md px-3 py-1 text-xs font-semibold capitalize ${mode === v ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{v}</button>
+          ))}
+        </div>
         <span className="text-sm text-muted-foreground">Team average <b className="text-primary">{avg}%</b></span>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
@@ -65,20 +78,20 @@ function Team() {
             <thead>
               <tr className="text-left text-xs uppercase text-muted-foreground">
                 <th className="py-2">Rep</th>
-                {metrics.map((m) => <th key={m.id} className="py-2">{m.name} <span className="normal-case">/ {m.target}</span></th>)}
+                {metrics.map((m) => <th key={m.id} className="py-2">{m.name} <span className="normal-case">/ {tgt(m.target)}</span></th>)}
                 <th className="py-2">Score</th>
-                <th className="py-2">vs last week</th>
+                <th className="py-2">vs last {mode}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((r) => {
-                const delta = r.score - r.lastWeekScore;
+                const delta = r.score - r.prev;
                 return (
                   <tr key={r.id}>
                     <td className="py-3 font-semibold text-primary">{r.name}</td>
                     {metrics.map((m) => {
-                      const t = total(r.week[m.id]);
-                      return <td key={m.id} className={t >= m.target ? "font-bold text-accent" : ""}>{t}</td>;
+                      const t = r.val(m.id);
+                      return <td key={m.id} className={t >= tgt(m.target) ? "font-bold text-accent" : ""}>{t}</td>;
                     })}
                     <td className="font-bold text-primary">{r.score}%</td>
                     <td className={delta >= 0 ? "text-accent" : "text-destructive"}>{delta >= 0 ? "+" : ""}{delta}</td>
