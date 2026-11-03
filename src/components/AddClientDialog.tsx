@@ -11,15 +11,13 @@ const field = "w-full rounded-lg bg-secondary px-3 py-2 text-sm outline-none foc
 export function AddClientDialog() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ name: "", contact: "", email: "", phone: "", industry: "", stage: "Lead" as Stage, value: "", notes: "", template: "smb" });
+  const [f, setF] = useState({ name: "", contact: "", email: "", phone: "", industry: "", stage: "Lead" as Stage, value: "", notes: "" });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.name.trim()) return;
     const c = addClient({ ...f, name: f.name.trim(), value: Number(f.value) || 0 });
-    const s = JSON.parse(localStorage.getItem("stride-account-cookbook") || "{}");
-    localStorage.setItem("stride-account-cookbook", JSON.stringify({ ...s, assigned: { ...(s.assigned ?? {}), [c.id]: f.template } }));
     setOpen(false);
     navigate({ to: "/workspace/$id", params: { id: c.id } });
   };
@@ -41,9 +39,6 @@ export function AddClientDialog() {
             {STAGES.map((s) => <option key={s}>{s}</option>)}
           </select>
           <input type="number" min="0" placeholder="Deal value ($)" value={f.value} onChange={set("value")} className={field} />
-          <select value={f.template} onChange={set("template")} className={`${field} col-span-2`} aria-label="Cookbook template">
-            {PRESETS.map((t) => <option key={t.id} value={t.id}>Cookbook: {t.name}</option>)}
-          </select>
           <textarea placeholder="Quick context (seeds the AI synopsis)" value={f.notes} onChange={set("notes")} rows={3} className={`${field} col-span-2`} />
           <button type="submit" className="col-span-2 rounded-lg bg-primary py-2 text-sm font-bold text-primary-foreground hover:opacity-90">Add client</button>
         </form>
