@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Settings2, Trash2 } from "lucide-react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Panel } from "@/components/AppShell";
-import { DAYS, defaultState, load, save, score, total, weekKey, type CookbookState } from "@/lib/cookbook";
+import { DAYS, defaultState, load, monthDays, monthKey, monthScore, monthTarget, monthTotals, save, score, shiftMonth, total, weekKey, type CookbookState } from "@/lib/cookbook";
 
 const shift = (k: string, n: number) => {
   const d = new Date(k + "T12:00:00");
@@ -15,28 +15,33 @@ export function Cookbook() {
   const [ready, setReady] = useState(false);
   const [week, setWeek] = useState(() => weekKey(new Date()));
   const [editing, setEditing] = useState(false);
+  const [mode, setMode] = useState<"week" | "month">("week");
+  const [month, setMonth] = useState(() => monthKey(new Date()));
 
   useEffect(() => { setState(load()); setReady(true); }, []);
   useEffect(() => { if (ready) save(state); }, [state, ready]);
 
   const log = state.weeks[week] ?? {};
-  const pct = score(state.metrics, log);
+  const days = monthDays(month);
+  const mTotals = monthTotals(state, month);
+  const pct = mode === "week" ? score(state.metrics, log) : monthScore(state.metrics, mTotals, days.length);
 
-  const setCount = (id: string, day: number, v: number) =>
+  const setCount = (id: string, day: number, v: number, wk = week) =>
     setState((s) => {
-      const wl = { ...(s.weeks[week] ?? {}) };
+      const wl = { ...(s.weeks[wk] ?? {}) };
       const arr = [...(wl[id] ?? [0, 0, 0, 0, 0])];
       arr[day] = Math.max(0, v || 0);
       wl[id] = arr;
-      return { ...s, weeks: { ...s.weeks, [week]: wl } };
+      return { ...s, weeks: { ...s.weeks, [wk]: wl } };
     });
   const updMetric = (id: string, patch: Record<string, string | number>) =>
     setState((s) => ({ ...s, metrics: s.metrics.map((m) => (m.id === id ? { ...m, ...patch } : m)) }));
 
-  const history = Array.from({ length: 6 }, (_, i) => shift(week, i - 5)).map((k) => ({
-    week: k.slice(5),
-    score: score(state.metrics, state.weeks[k]),
-  }));
+  const history = mode === "week"
+    ? Array.from({ length: 6 }, (_, i) => shift(week, i - 5)).map((k) => ({ week: k.slice(5), score: score(state.metrics, state.weeks[k]) }))
+    : Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5)).map((k) => ({ week: k.slice(5), score: monthScore(state.metrics, monthTotals(state, k), monthDays(k).length) }));
+  const monthLabel = new Date(month + "-01T12:00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const mcell = "w-9 rounded bg-secondary px-0.5 py-1 text-center text-xs outline-none focus:ring-2 focus:ring-accent";
 
   const cell = "w-14 rounded-md bg-secondary px-2 py-1 text-center text-sm outline-none focus:ring-2 focus:ring-accent";
 
@@ -44,11 +49,24 @@ export function Cookbook() {
     <Panel>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-primary">Cookbook</h2>
-        <div className="flex items-center gap-1 text-sm">
-          <button aria-label="Previous week" onClick={() => setWeek(shift(week, -1))} className="rounded p-1 hover:bg-secondary"><ChevronLeft className="h-4 w-4" /></button>
-          <span className="font-semibold">Week of {week}</span>
-          <button aria-label="Next week" onClick={() => setWeek(shift(week, 1))} className="rounded p-1 hover:bg-secondary"><ChevronRight className="h-4 w-4" /></button>
+        <div className="flex rounded-lg bg-secondary p-1">
+          {(["week", "month"] as const).map((v) => (
+            <button key={v} onClick={() => setMode(v)} className={`rounded-md px-3 py-1 text-xs font-semibold capitalize ${mode === v ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{v}</button>
+          ))}
         </div>
+        {mode === "week" ? (
+          <div className="flex items-center gap-1 text-sm">
+            <button aria-label="Previous week" onClick={() => setWeek(shift(week, -1))} className="rounded p-1 hover:bg-secondary"><ChevronLeft className="h-4 w-4" /></button>
+            <span className="font-semibold">Week of {week}</span>
+            <button aria-label="Next week" onClick={() => setWeek(shift(week, 1))} className="rounded p-1 hover:bg-secondary"><ChevronRight className="h-4 w-4" /></button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1 text-sm">
+            <button aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))} className="rounded p-1 hover:bg-secondary"><ChevronLeft className="h-4 w-4" /></button>
+            <span className="font-semibold">{monthLabel}</span>
+            <button aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))} className="rounded p-1 hover:bg-secondary"><ChevronRight className="h-4 w-4" /></button>
+          </div>
+        )}
         <button onClick={() => setEditing(!editing)} className="ml-auto flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-primary">
           <Settings2 className="h-4 w-4" /> {editing ? "Done" : "Edit metrics"}
         </button>
@@ -56,6 +74,34 @@ export function Cookbook() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
         <div className="overflow-x-auto">
+          {mode === "month" && !editing ? (
+            <table className="text-sm">
+              <thead>
+                <tr className="text-xs text-muted-foreground">
+                  <th className="pb-2 pr-2 text-left font-semibold uppercase tracking-wider">Behavior</th>
+                  {days.map((d) => <th key={d.date} className="pb-2 font-semibold">{d.day}</th>)}
+                  <th className="pb-2 pl-2 text-right font-semibold uppercase tracking-wider">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.metrics.map((m) => {
+                  const t = mTotals[m.id] ?? 0, tg = monthTarget(m.target, days.length);
+                  return (
+                    <tr key={m.id}>
+                      <td className="whitespace-nowrap py-1 pr-2 font-medium">{m.name}</td>
+                      {days.map((d) => (
+                        <td key={d.date} className="px-px text-center">
+                          <input type="number" min={0} aria-label={`${m.name} ${d.date}`} value={state.weeks[d.week]?.[m.id]?.[d.idx] || ""} placeholder="0"
+                            onChange={(e) => setCount(m.id, d.idx, +e.target.value, d.week)} className={mcell} />
+                        </td>
+                      ))}
+                      <td className={`whitespace-nowrap pl-2 text-right font-semibold ${t >= tg ? "text-accent" : "text-primary"}`}>{t}/{tg}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -89,6 +135,7 @@ export function Cookbook() {
               })}
             </tbody>
           </table>
+          )}
           {editing && (
             <button onClick={() => setState((s) => ({ ...s, metrics: [...s.metrics, { id: crypto.randomUUID(), name: "New behavior", target: 10, weight: 1 }] }))}
               className="mt-3 flex items-center gap-1 text-sm font-semibold text-accent">
