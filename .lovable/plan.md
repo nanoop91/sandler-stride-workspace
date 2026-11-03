@@ -4,12 +4,12 @@
 - Remove account templates (SMB / Enterprise / Nurture), the template dropdown, "Save as template", and the Account / My week toggle.
 - The workspace card lists exactly the metrics set on the dashboard cookbook (Dials, Conversations, etc. — whatever you add/rename/remove there).
 - Each metric shows a +/− button and "X logged for this account this week". Tapping + (e.g. 2 dials) adds to that account's tally AND to today's cell on the dashboard cookbook; − undoes it.
-- Small line under the card: your overall weekly score, so you see the impact.
+- No score or "impact" display in the workspace — just the metrics and the buttons.
 
 ## 2. Monthly view on the dashboard cookbook
 - Week / Month toggle in the cookbook header.
-- Month view: arrows to switch months, each metric shows month total vs monthly target (weekly target × weeks in the month), plus a monthly completion score using the same weights. Trend chart shows the weeks of that month.
-- Daily logging stays in Week view; Month view is read-only.
+- Month view: arrows to switch months; a grid of each metric × every workday in the month, and every cell is editable (same as week view). Changes save to the same data, so editing in month view updates week view and vice versa.
+- Each metric shows month total vs monthly target (weekly target × weeks in the month), plus a monthly completion score using the same weights.
 
 ## 3. Monthly view on the Team tab
 - Week / Month toggle at top of the Team page.
