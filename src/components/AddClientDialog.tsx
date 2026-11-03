@@ -4,7 +4,6 @@ import { Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { STAGES, type Stage } from "@/lib/mock-data";
 import { addClient } from "@/lib/store";
-import { PRESETS } from "@/lib/account-cookbook";
 
 const field = "w-full rounded-lg bg-secondary px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent";
 

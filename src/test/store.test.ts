@@ -25,7 +25,7 @@ describe("monthly cookbook", () => {
       [b.week]: { d: Object.assign([0, 0, 0, 0, 0], { [b.idx]: 4 }) },
     } };
     const t = monthTotals(state, "2026-11");
-    expect(t.d).toBe(7);
+    expect(t["d"]).toBe(7);
     expect(monthScore(state.metrics, t, 20)).toBe(35); // 7 / 20
   });
 });
