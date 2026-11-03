@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { Call } from "@/lib/sales-intel";
 
 export type DiscType = "D" | "I" | "S" | "C";
-export type Disc = { primary: DiscType; secondary?: DiscType };
+export type Disc = { primary: DiscType; secondary?: DiscType | undefined };
 export type DiscProfile = {
   name: string; color: string; summary: string;
   dos: string[]; donts: string[]; strategies: string[]; email: string[];
