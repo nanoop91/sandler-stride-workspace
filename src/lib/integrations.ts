@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { loadSession } from "@/lib/session";
 import type { CalEvent } from "@/lib/store";
 
-export type Provider = "google" | "zoom" | "teams" | "gmail" | "outlook";
-export const PROVIDERS: { id: Provider; name: string; kind: "Calendar" | "Email" }[] = [
+export type Provider = "google" | "zoom" | "teams" | "gmail" | "outlook" | "humantic";
+export const PROVIDERS: { id: Provider; name: string; kind: "Calendar" | "Email" | "Buyer intel" }[] = [
   { id: "google", name: "Google Calendar", kind: "Calendar" },
   { id: "zoom", name: "Zoom", kind: "Calendar" },
   { id: "teams", name: "Microsoft Teams", kind: "Calendar" },
   { id: "gmail", name: "Gmail", kind: "Email" },
   { id: "outlook", name: "Outlook Mail", kind: "Email" },
+  { id: "humantic", name: "Humantic AI", kind: "Buyer intel" },
 ];
 
 export type SyncedEvent = CalEvent & { source: Provider; action?: string };
@@ -35,6 +36,7 @@ function feed(p: Provider): (SyncedEvent & { sales: boolean })[] {
     ],
     gmail: [],
     outlook: [],
+    humantic: [],
   }[p] as Omit<SyncedEvent & { sales: boolean }, "source">[];
   return all.map((e) => ({ ...e, source: p }));
 }
