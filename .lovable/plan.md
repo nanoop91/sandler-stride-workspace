@@ -15,8 +15,12 @@
 - A rep's manual choice always wins over the guess.
 - Sample clients get a starting type so the demo isn't empty (e.g. Brightline's Sarah = D/C).
 
+## Humantic (later step)
+- Add a "Humantic AI" option to the Integrations window now (simulated, like the calendars).
+- A real link later needs your Humantic API key; Stride would then fill the DISC type and tips from Humantic instead of the keyword guess.
+
 ## Not included yet
-- No real Humantic or AI profiling; the guess is keyword-based, like the current transcript analysis.
+- No live Humantic or AI profiling; the guess is keyword-based, like the current transcript analysis.
 - Saved in this browser only, not shared with teammates.
 
 ## Technical details
