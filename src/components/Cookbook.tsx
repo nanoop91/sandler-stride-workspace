@@ -79,7 +79,7 @@ export function Cookbook() {
               <thead>
                 <tr className="text-xs uppercase tracking-wider text-muted-foreground">
                   <th className="pb-2 text-left font-semibold">Behavior</th>
-                  {weeksOfMonth.map((w, i) => <th key={w} className="pb-2 font-semibold">W{i + 1}</th>)}
+                  {weeksOfMonth.map((w, i) => <th key={w} className="whitespace-nowrap px-1 pb-2 font-semibold">W{i + 1}</th>)}
                   <th className="pb-2 text-right font-semibold">Month</th>
                 </tr>
               </thead>
