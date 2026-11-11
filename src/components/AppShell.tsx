@@ -20,7 +20,7 @@ export function Logo({ light = false }: { light?: boolean }) {
     >
       <span
         aria-hidden
-        className="mr-[-0.03em] inline-block h-[0.8em] w-[0.88em] shrink-0 align-baseline"
+        className="mr-[0.1em] inline-block h-[0.8em] w-[0.88em] shrink-0 align-baseline"
         style={{ background: light ? "currentColor" : "var(--gradient-brand)", WebkitMask: `url(${logo.url}) center/contain no-repeat`, mask: `url(${logo.url}) center/contain no-repeat` }}
       />
       tride
