@@ -59,7 +59,7 @@ function Team() {
               <XAxis dataKey="name" fontSize={12} />
               <YAxis domain={[0, 100]} fontSize={12} />
               <Tooltip />
-              <Bar dataKey="score" fill="var(--accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="score" name="Momentum" fill="var(--accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </Panel>

@@ -144,7 +144,7 @@ export function Cookbook() {
                 <XAxis dataKey="week" fontSize={10} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 100]} hide />
                 <Tooltip />
-                <Line dataKey="score" stroke="var(--accent)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                <Line dataKey="score" name="Momentum" stroke="var(--accent)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
