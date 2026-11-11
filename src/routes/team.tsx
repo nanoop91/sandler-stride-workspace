@@ -53,13 +53,13 @@ function Team() {
         <span className="text-sm text-muted-foreground">Team average <b className="text-primary">{avg}%</b></span>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Completion score">
+        <Panel title="Momentum">
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={rows}>
               <XAxis dataKey="name" fontSize={12} />
               <YAxis domain={[0, 100]} fontSize={12} />
               <Tooltip />
-              <Bar dataKey="score" fill="var(--accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="score" name="Momentum" fill="var(--accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </Panel>
@@ -79,7 +79,7 @@ function Team() {
               <tr className="text-left text-xs uppercase text-muted-foreground">
                 <th className="py-2">Rep</th>
                 {metrics.map((m) => <th key={m.id} className="py-2">{m.name} <span className="normal-case">/ {tgt(m.target)}</span></th>)}
-                <th className="py-2">Score</th>
+                <th className="py-2">Momentum</th>
                 <th className="py-2">vs last {mode}</th>
               </tr>
             </thead>

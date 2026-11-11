@@ -135,7 +135,7 @@ export function Cookbook() {
         </div>
 
         <div className="rounded-lg bg-secondary p-4">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">Completion score</div>
+          <div className="text-xs uppercase tracking-wider text-muted-foreground">Momentum</div>
           <div className="text-4xl font-extrabold text-primary">{pct}%</div>
           <div className="mt-2 h-2 rounded-full bg-card"><div className="h-2 rounded-full bg-accent" style={{ width: `${pct}%` }} /></div>
           <div className="mt-4 h-28">
@@ -144,7 +144,7 @@ export function Cookbook() {
                 <XAxis dataKey="week" fontSize={10} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 100]} hide />
                 <Tooltip />
-                <Line dataKey="score" stroke="var(--accent)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                <Line dataKey="score" name="Momentum" stroke="var(--accent)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
