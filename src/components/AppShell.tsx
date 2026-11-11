@@ -10,15 +10,20 @@ const tabs = [
 ] as const;
 
 // The logo file is white; on light backgrounds it is tinted navy via CSS mask.
+// The runner mark stands in for the "S" of the wordmark.
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <span className={`flex items-center gap-2 font-[Sora] text-xl font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}>
+    <span
+      role="img"
+      aria-label="Stride"
+      className={`inline-flex items-baseline font-[Sora] text-xl font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}
+    >
       <span
         aria-hidden
-        className="h-8 w-8"
-        style={{ background: light ? "currentColor" : "var(--gradient-brand)",  WebkitMask: `url(${logo.url}) center/contain no-repeat`, mask: `url(${logo.url}) center/contain no-repeat` }}
+        className="mr-[0.06em] inline-block h-[1.08em] w-[1.19em] shrink-0"
+        style={{ background: light ? "currentColor" : "var(--gradient-brand)", WebkitMask: `url(${logo.url}) center/contain no-repeat`, mask: `url(${logo.url}) center/contain no-repeat` }}
       />
-      Stride
+      tride
     </span>
   );
 }
