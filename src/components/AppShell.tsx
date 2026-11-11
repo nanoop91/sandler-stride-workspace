@@ -16,7 +16,7 @@ export function Logo({ light = false }: { light?: boolean }) {
     <span
       role="img"
       aria-label="Stride"
-      className={`inline-flex items-baseline font-[Sora] text-xl font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}
+      className={`inline-block whitespace-nowrap font-[Sora] text-xl font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-primary"}`}
     >
       <span
         aria-hidden
