@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
-import { Award } from "lucide-react";
+import { Award, Settings2 } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
 import { loadSession } from "@/lib/session";
-import { monthTarget, total } from "@/lib/cookbook";
-import { metrics, repMonth, repMonthScore, repScore, team, workdaysThisMonth } from "@/lib/team";
+import { load, monthTarget, save, total, type Metric } from "@/lib/cookbook";
+import { pursuitAvg, repMonth, repMonthScore, repScore, team, workdaysThisMonth } from "@/lib/team";
 
 export const Route = createFileRoute("/team")({
   head: () => ({
@@ -25,19 +25,27 @@ function Team() {
   const navigate = useNavigate();
   const [ok, setOk] = useState(false);
   const [mode, setMode] = useState<"week" | "month">("week");
+  const [metrics, setMetrics] = useState<Metric[]>([]);
+  const [editing, setEditing] = useState(false);
   useEffect(() => {
+    setMetrics(load().metrics);
     if (loadSession()?.role === "manager") setOk(true);
     else navigate({ to: "/dashboard", replace: true });
   }, [navigate]);
   if (!ok) return null;
+  const updMetric = (id: string, patch: Partial<Metric>) => {
+    const next = metrics.map((m) => (m.id === id ? { ...m, ...patch } : m));
+    setMetrics(next);
+    save({ ...load(), metrics: next });
+  };
 
   const wd = workdaysThisMonth();
   const tgt = (t: number) => (mode === "week" ? t : monthTarget(t, wd));
   const rows = team.map((r) => {
-    const mt = repMonth(r);
+    const mt = repMonth(metrics, r);
     return mode === "week"
-      ? { ...r, score: repScore(r), prev: r.lastWeekScore, val: (id: string) => total(r.week[id]) }
-      : { ...r, score: repMonthScore(r), prev: r.lastMonthScore, val: (id: string) => mt[id] ?? 0 };
+      ? { ...r, score: repScore(metrics, r), prev: r.lastWeekScore, val: (id: string) => total(r.week[id]) }
+      : { ...r, score: repMonthScore(metrics, r), prev: r.lastMonthScore, val: (id: string) => mt[id] ?? 0 };
   }).sort((a, b) => b.score - a.score);
   const avg = Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length);
 
@@ -74,6 +82,26 @@ function Team() {
           </ul>
         </Panel>
         <Panel title="Rep comparison" className="overflow-x-auto lg:col-span-2">
+          <div className="mb-3 flex justify-end">
+            <button onClick={() => setEditing(!editing)} className="flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:bg-secondary">
+              <Settings2 className="h-3.5 w-3.5" /> {editing ? "Done" : "Edit targets"}
+            </button>
+          </div>
+          {editing && (
+            <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {metrics.map((m) => (
+                <div key={m.id} className="rounded-lg bg-secondary p-3 text-xs">
+                  <div className="mb-2 font-semibold text-primary">{m.name}</div>
+                  <label className="flex items-center justify-between gap-2">Weekly target
+                    <input type="number" min={0} value={m.target} onChange={(e) => updMetric(m.id, { target: Math.max(0, +e.target.value) })} className="w-16 rounded border border-input bg-card px-2 py-1" />
+                  </label>
+                  <label className="mt-1 flex items-center justify-between gap-2">Weight
+                    <input type="number" min={1} max={10} value={m.weight} onChange={(e) => updMetric(m.id, { weight: Math.min(10, Math.max(1, +e.target.value)) })} className="w-16 rounded border border-input bg-card px-2 py-1" />
+                  </label>
+                </div>
+              ))}
+            </div>
+          )}
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase text-muted-foreground">
@@ -98,6 +126,33 @@ function Team() {
                   </tr>
                 );
               })}
+            </tbody>
+          </table>
+        </Panel>
+        <Panel title="Pursuit health" className="overflow-x-auto lg:col-span-2">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs uppercase text-muted-foreground">
+                <th className="py-2">Rep</th><th>Deals</th><th>Early</th><th>Mid</th><th>Late</th><th>Avg</th><th>Open criteria</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {[...team].sort((a, b) => pursuitAvg(b.pursuit) - pursuitAvg(a.pursuit)).map((r) => (
+                <tr key={r.id}>
+                  <td className="py-3 font-semibold text-primary">{r.name}</td>
+                  <td>{r.pursuit.deals}</td>
+                  {(["Early", "Mid", "Late"] as const).map((st) => (
+                    <td key={st}>
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 w-16 rounded-full bg-secondary"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${r.pursuit[st]}%` }} /></div>
+                        <span className="text-xs">{r.pursuit[st]}%</span>
+                      </div>
+                    </td>
+                  ))}
+                  <td className="font-bold text-primary">{pursuitAvg(r.pursuit)}%</td>
+                  <td className={r.pursuit.open >= 8 ? "font-semibold text-destructive" : ""}>{r.pursuit.open}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </Panel>
