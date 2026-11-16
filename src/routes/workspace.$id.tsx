@@ -21,6 +21,8 @@ function ClientMeetings({ clientId }: { clientId: string }) {
     </div>
   );
 }
+import { PursuitNavigator } from "@/components/PursuitNavigator";
+import { useClientPn } from "@/lib/pursuit-navigator";
 import { MatchedResources } from "@/components/MatchedResources";
 import { AccountCookbook } from "@/components/AccountCookbook";
 import { DiscBadge } from "@/components/DiscBadge";
@@ -67,6 +69,8 @@ function ClientView({ client }: { client: Client }) {
   const [jumpLast, setJumpLast] = useState(false);
   useEffect(() => { if (jumpLast) { setCallIdx(calls.length - 1); setJumpLast(false); } }, [jumpLast, calls.length]);
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const [tab, setTab] = useState("learn");
+  const pn = useClientPn(client.id);
   const call = calls[callIdx] ?? calls[0]!;
   const missed = missedGates(call);
   const { manual, save } = useClientDisc(client.id);
@@ -153,13 +157,21 @@ function ClientView({ client }: { client: Client }) {
                 <span className={done[s] ? "text-muted-foreground line-through" : ""}>{s}</span>
               </li>
             ))}
+            {pn.data.followUps.map((s) => (
+              <li key={s} className="flex items-center gap-3">
+                <input type="checkbox" onChange={() => pn.removeFollowUp(s)} className="h-4 w-4 accent-[var(--accent)]" aria-label={`Done: ${s}`} />
+                <span>{s}</span>
+              </li>
+            ))}
           </ul>
           <ClientMeetings clientId={client.id} />
         </Panel>
         <AccountCookbook clientId={client.id} clientName={client.name} />
       </div>
 
-      <Tabs defaultValue="learn" className="mt-6">
+      <PursuitNavigator clientId={client.id} onReviewSource={() => setTab("analyze")} />
+
+      <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <TabsList className="h-auto bg-card p-1">
           {["learn", "apply", "analyze"].map((t) => (
             <TabsTrigger key={t} value={t} className="px-8 py-2 font-semibold capitalize data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
