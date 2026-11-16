@@ -14,16 +14,157 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      companies: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      company_members: {
+        Row: {
+          company_id: string
+          display_name: string
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          display_name?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          display_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resources: {
+        Row: {
+          ai_approved: boolean
+          body: string
+          category: Database["public"]["Enums"]["resource_category"]
+          company_id: string
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          kind: Database["public"]["Enums"]["resource_kind"]
+          stage: string | null
+          status: Database["public"]["Enums"]["resource_status"]
+          tags: string[]
+          title: string
+          updated_at: string
+          url: string | null
+          visible_to_reps: boolean
+        }
+        Insert: {
+          ai_approved?: boolean
+          body?: string
+          category: Database["public"]["Enums"]["resource_category"]
+          company_id: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["resource_kind"]
+          stage?: string | null
+          status?: Database["public"]["Enums"]["resource_status"]
+          tags?: string[]
+          title: string
+          updated_at?: string
+          url?: string | null
+          visible_to_reps?: boolean
+        }
+        Update: {
+          ai_approved?: boolean
+          body?: string
+          category?: Database["public"]["Enums"]["resource_category"]
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["resource_kind"]
+          stage?: string | null
+          status?: Database["public"]["Enums"]["resource_status"]
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          url?: string | null
+          visible_to_reps?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resources_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      user_company: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "rep" | "manager"
+      resource_category:
+        | "Sales Process"
+        | "Ideal Customer Profile"
+        | "Training"
+        | "Competitive Intel"
+        | "Practice"
+      resource_kind: "guidance" | "link"
+      resource_status: "draft" | "published" | "archived"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +291,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["rep", "manager"],
+      resource_category: [
+        "Sales Process",
+        "Ideal Customer Profile",
+        "Training",
+        "Competitive Intel",
+        "Practice",
+      ],
+      resource_kind: ["guidance", "link"],
+      resource_status: ["draft", "published", "archived"],
+    },
   },
 } as const
