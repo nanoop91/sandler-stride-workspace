@@ -12,3 +12,5 @@
 - All CRM/client data comes from `src/lib/mock-data.ts` until a real CRM is wired in; swap the source there so pages stay unchanged.
 - Accounts, companies and roles live in Lovable Cloud (company_members, user_roles); the browser-cached session in src/lib/session.ts is display-only — every data permission is enforced by RLS and server functions.
 - Company Resources use one shared `resources` table read through src/lib/resources.functions.ts; matching rules for Learn/Apply live in src/lib/resources.ts and must stay explicit (tag/stage), never invented.
+
+- Per-rep Google Calendar uses the App User Connector: encrypted keys in app_user_connections via src/lib/googleCalendar.functions.ts; only events whose title names a client are kept (src/lib/calendarMatch.ts) so personal meetings never surface.
