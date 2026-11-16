@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Logo } from "@/components/AppShell";
-import { resolveAccount, saveSession } from "@/lib/session";
+import { signIn } from "@/lib/session";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -10,6 +10,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Sign in to Stride, the AI sales enablement platform for SMB teams." },
       { property: "og:title", content: "Sign in — Stride" },
       { property: "og:description", content: "Sign in to Stride, the AI sales enablement platform for SMB teams." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SignIn,
@@ -18,7 +20,9 @@ export const Route = createFileRoute("/")({
 function SignIn() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const inputCls = "w-full rounded-lg border border-input bg-card px-4 py-3 text-sm outline-none focus:border-accent";
   return (
     <div className="grid min-h-screen place-items-center bg-primary px-4">
@@ -27,20 +31,25 @@ function SignIn() {
           <Logo />
         </div>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            const s = resolveAccount(email);
-            if (!s) return setError("No account found for that email.");
-            saveSession(s);
-            navigate({ to: "/dashboard" });
+            setBusy(true);
+            try {
+              await signIn(email, password);
+              navigate({ to: "/dashboard" });
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Sign-in failed.");
+            } finally {
+              setBusy(false);
+            }
           }}
           className="space-y-4"
         >
           <input required type="email" placeholder="Work email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} className={inputCls} />
-          <input required type="password" placeholder="Password" className={inputCls} />
+          <input required type="password" placeholder="Password" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} className={inputCls} />
           {error && <p className="text-sm text-destructive">{error}</p>}
-          <button className="w-full rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90">
-            Sign in
+          <button disabled={busy} className="w-full rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90">
+            {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
@@ -54,9 +63,6 @@ function SignIn() {
         >
           Continue with SSO (coming soon)
         </button>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Demo: rep@mercury.com or manager@mercury.com, any password
-        </p>
       </div>
     </div>
   );

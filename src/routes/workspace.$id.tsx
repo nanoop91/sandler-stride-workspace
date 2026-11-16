@@ -21,6 +21,7 @@ function ClientMeetings({ clientId }: { clientId: string }) {
     </div>
   );
 }
+import { MatchedResources } from "@/components/MatchedResources";
 import { AccountCookbook } from "@/components/AccountCookbook";
 import { DiscBadge } from "@/components/DiscBadge";
 import { BuyerPersonalityCard } from "@/components/BuyerPersonalityCard";
@@ -166,8 +167,8 @@ function ClientView({ client }: { client: Client }) {
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="learn"><Learn call={call} /></TabsContent>
-        <TabsContent value="apply" className="space-y-4"><BuyerPersonalityCard disc={disc?.disc ?? null} contact={client.contact} /><Apply call={call} client={client.contact} /></TabsContent>
+        <TabsContent value="learn"><MatchedResources mode="learn" missed={missed} stage={client.stage} /><Learn call={call} /></TabsContent>
+        <TabsContent value="apply" className="space-y-4"><MatchedResources mode="apply" missed={missed} stage={client.stage} /><BuyerPersonalityCard disc={disc?.disc ?? null} contact={client.contact} /><Apply call={call} client={client.contact} /></TabsContent>
         <TabsContent value="analyze">
           <div className="mb-4 flex justify-end"><ImportTranscriptDialog clientId={client.id} onImported={() => setJumpLast(true)} /></div>
           <Analyze call={call} />

@@ -16,6 +16,8 @@ import { Route as TeamRouteImport } from './routes/team'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace.index'
 import { Route as WorkspaceIdRouteImport } from './routes/workspace.$id'
+import { Route as WorkspaceResourcesRouteImport } from './routes/workspace.resources'
+import { Route as WorkspaceResourcesRidRouteImport } from './routes/workspace.resources_.$rid'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +54,16 @@ const WorkspaceIdRoute = WorkspaceIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceResourcesRoute = WorkspaceResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
+const WorkspaceResourcesRidRoute = WorkspaceResourcesRidRouteImport.update({
+  id: '/resources_/$rid',
+  path: '/resources/$rid',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -60,7 +72,9 @@ export interface FileRoutesByFullPath {
   '/team': typeof TeamRoute
   '/workspace': typeof WorkspaceRouteWithChildren
   '/workspace/$id': typeof WorkspaceIdRoute
+  '/workspace/resources': typeof WorkspaceResourcesRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/workspace/resources/$rid': typeof WorkspaceResourcesRidRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,7 +82,9 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/team': typeof TeamRoute
   '/workspace/$id': typeof WorkspaceIdRoute
+  '/workspace/resources': typeof WorkspaceResourcesRoute
   '/workspace': typeof WorkspaceIndexRoute
+  '/workspace/resources/$rid': typeof WorkspaceResourcesRidRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,7 +94,9 @@ export interface FileRoutesById {
   '/team': typeof TeamRoute
   '/workspace': typeof WorkspaceRouteWithChildren
   '/workspace/$id': typeof WorkspaceIdRoute
+  '/workspace/resources': typeof WorkspaceResourcesRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/workspace/resources_/$rid': typeof WorkspaceResourcesRidRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -89,10 +107,19 @@ export interface FileRouteTypes {
     | '/team'
     | '/workspace'
     | '/workspace/$id'
+    | '/workspace/resources'
     | '/workspace/'
+    | '/workspace/resources/$rid'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/accounts' | '/dashboard' | '/team' | '/workspace/$id' | '/workspace'
+    | '/'
+    | '/accounts'
+    | '/dashboard'
+    | '/team'
+    | '/workspace/$id'
+    | '/workspace/resources'
+    | '/workspace'
+    | '/workspace/resources/$rid'
   id:
     | '__root__'
     | '/'
@@ -101,7 +128,9 @@ export interface FileRouteTypes {
     | '/team'
     | '/workspace'
     | '/workspace/$id'
+    | '/workspace/resources'
     | '/workspace/'
+    | '/workspace/resources_/$rid'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -163,17 +192,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceIdRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/workspace/resources': {
+      id: '/workspace/resources'
+      path: '/resources'
+      fullPath: '/workspace/resources'
+      preLoaderRoute: typeof WorkspaceResourcesRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/workspace/resources_/$rid': {
+      id: '/workspace/resources_/$rid'
+      path: '/resources/$rid'
+      fullPath: '/workspace/resources/$rid'
+      preLoaderRoute: typeof WorkspaceResourcesRidRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
   }
 }
 
 interface WorkspaceRouteChildren {
   WorkspaceIdRoute: typeof WorkspaceIdRoute
+  WorkspaceResourcesRoute: typeof WorkspaceResourcesRoute
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
+  WorkspaceResourcesRidRoute: typeof WorkspaceResourcesRidRoute
 }
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceIdRoute: WorkspaceIdRoute,
+  WorkspaceResourcesRoute: WorkspaceResourcesRoute,
   WorkspaceIndexRoute: WorkspaceIndexRoute,
+  WorkspaceResourcesRidRoute: WorkspaceResourcesRidRoute,
 }
 
 const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
