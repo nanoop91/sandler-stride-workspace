@@ -16,6 +16,7 @@ import { Route as TeamRouteImport } from './routes/team'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as WorkspaceIndexRouteImport } from './routes/workspace.index'
 import { Route as WorkspaceIdRouteImport } from './routes/workspace.$id'
+import { Route as ApiPublicSeedDemoTmpRouteImport } from './routes/api/public/seed-demo-tmp'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const WorkspaceIdRoute = WorkspaceIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const ApiPublicSeedDemoTmpRoute = ApiPublicSeedDemoTmpRouteImport.update({
+  id: '/api/public/seed-demo-tmp',
+  path: '/api/public/seed-demo-tmp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/workspace': typeof WorkspaceRouteWithChildren
   '/workspace/$id': typeof WorkspaceIdRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/api/public/seed-demo-tmp': typeof ApiPublicSeedDemoTmpRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/team': typeof TeamRoute
   '/workspace/$id': typeof WorkspaceIdRoute
   '/workspace': typeof WorkspaceIndexRoute
+  '/api/public/seed-demo-tmp': typeof ApiPublicSeedDemoTmpRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/workspace': typeof WorkspaceRouteWithChildren
   '/workspace/$id': typeof WorkspaceIdRoute
   '/workspace/': typeof WorkspaceIndexRoute
+  '/api/public/seed-demo-tmp': typeof ApiPublicSeedDemoTmpRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,9 +99,16 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/workspace/$id'
     | '/workspace/'
+    | '/api/public/seed-demo-tmp'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/accounts' | '/dashboard' | '/team' | '/workspace/$id' | '/workspace'
+    | '/'
+    | '/accounts'
+    | '/dashboard'
+    | '/team'
+    | '/workspace/$id'
+    | '/workspace'
+    | '/api/public/seed-demo-tmp'
   id:
     | '__root__'
     | '/'
@@ -102,6 +118,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/workspace/$id'
     | '/workspace/'
+    | '/api/public/seed-demo-tmp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -110,6 +127,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   TeamRoute: typeof TeamRoute
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
+  ApiPublicSeedDemoTmpRoute: typeof ApiPublicSeedDemoTmpRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -163,6 +181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceIdRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/api/public/seed-demo-tmp': {
+      id: '/api/public/seed-demo-tmp'
+      path: '/api/public/seed-demo-tmp'
+      fullPath: '/api/public/seed-demo-tmp'
+      preLoaderRoute: typeof ApiPublicSeedDemoTmpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -186,6 +211,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   TeamRoute: TeamRoute,
   WorkspaceRoute: WorkspaceRouteWithChildren,
+  ApiPublicSeedDemoTmpRoute: ApiPublicSeedDemoTmpRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
