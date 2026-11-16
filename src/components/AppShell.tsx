@@ -58,8 +58,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           )}
           <button
-            onClick={() => {
-              clearSession();
+            onClick={async () => {
+              await clearSession();
               navigate({ to: "/", replace: true });
             }}
             className={`${session ? "" : "ml-auto "}text-sm text-muted-foreground hover:text-primary`}
