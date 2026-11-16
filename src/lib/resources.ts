@@ -27,7 +27,7 @@ export type Match = { resource: Resource; reason: string };
 const norm = (s: string) => s.trim().toLowerCase();
 
 /** Same rule the server enforces for reps; used for "Preview as rep". */
-export const repCanSee = (r: Pick<Resource, "status" | "visible_to_reps">) => r.status === "published" && r.visible_to_reps;
+export const repCanSee = (r: Resource) => r.status === "published" && r.visible_to_reps;
 
 export function searchResources(list: Resource[], q: string, cat: Category | "all") {
   const s = norm(q);
