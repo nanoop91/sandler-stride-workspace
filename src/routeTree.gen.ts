@@ -18,6 +18,7 @@ import { Route as WorkspaceIndexRouteImport } from './routes/workspace.index'
 import { Route as WorkspaceIdRouteImport } from './routes/workspace.$id'
 import { Route as WorkspaceResourcesRouteImport } from './routes/workspace.resources'
 import { Route as WorkspaceResourcesRidRouteImport } from './routes/workspace.resources_.$rid'
+import { Route as ApiOauthGoogleReturnRouteImport } from './routes/api/oauth/google/return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const WorkspaceResourcesRidRoute = WorkspaceResourcesRidRouteImport.update({
   path: '/resources/$rid',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const ApiOauthGoogleReturnRoute = ApiOauthGoogleReturnRouteImport.update({
+  id: '/api/oauth/google/return',
+  path: '/api/oauth/google/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/workspace/resources': typeof WorkspaceResourcesRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/workspace/resources/$rid': typeof WorkspaceResourcesRidRoute
+  '/api/oauth/google/return': typeof ApiOauthGoogleReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/workspace/resources': typeof WorkspaceResourcesRoute
   '/workspace': typeof WorkspaceIndexRoute
   '/workspace/resources/$rid': typeof WorkspaceResourcesRidRoute
+  '/api/oauth/google/return': typeof ApiOauthGoogleReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/workspace/resources': typeof WorkspaceResourcesRoute
   '/workspace/': typeof WorkspaceIndexRoute
   '/workspace/resources_/$rid': typeof WorkspaceResourcesRidRoute
+  '/api/oauth/google/return': typeof ApiOauthGoogleReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/workspace/resources'
     | '/workspace/'
     | '/workspace/resources/$rid'
+    | '/api/oauth/google/return'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/workspace/resources'
     | '/workspace'
     | '/workspace/resources/$rid'
+    | '/api/oauth/google/return'
   id:
     | '__root__'
     | '/'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/workspace/resources'
     | '/workspace/'
     | '/workspace/resources_/$rid'
+    | '/api/oauth/google/return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   TeamRoute: typeof TeamRoute
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
+  ApiOauthGoogleReturnRoute: typeof ApiOauthGoogleReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceResourcesRidRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/api/oauth/google/return': {
+      id: '/api/oauth/google/return'
+      path: '/api/oauth/google/return'
+      fullPath: '/api/oauth/google/return'
+      preLoaderRoute: typeof ApiOauthGoogleReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -233,6 +253,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   TeamRoute: TeamRoute,
   WorkspaceRoute: WorkspaceRouteWithChildren,
+  ApiOauthGoogleReturnRoute: ApiOauthGoogleReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

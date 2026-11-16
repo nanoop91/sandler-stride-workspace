@@ -15,6 +15,13 @@
       "when": 1794856000581,
       "tag": "0001_seed_demo_companies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794857978635,
+      "tag": "0002_app_user_connections",
+      "breakpoints": true
     }
   ]
 }

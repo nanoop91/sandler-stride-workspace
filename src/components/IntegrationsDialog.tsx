@@ -1,9 +1,20 @@
+import { useState } from "react";
 import { Plug } from "lucide-react";
+import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PROVIDERS, useIntegrations } from "@/lib/integrations";
 
 export function IntegrationsDialog() {
-  const { connected, toggle, synced } = useIntegrations();
+  const { connected, toggle, synced, google, connectGoogle, disconnectGoogle } = useIntegrations();
+  const [busy, setBusy] = useState(false);
+  const onGoogle = async () => {
+    setBusy(true);
+    try {
+      if (google.connected) { await disconnectGoogle(); toast.success("Google Calendar disconnected"); }
+      else { await connectGoogle(); toast.success(google.reconnect ? "Reconnected to Google Calendar" : "Google Calendar connected"); }
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong"); }
+    finally { setBusy(false); }
+  };
   return (
     <Dialog>
       <DialogTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-primary shadow-[var(--shadow-card)] hover:border-accent">
@@ -19,9 +30,10 @@ export function IntegrationsDialog() {
             const on = connected.includes(p.id);
             return (
               <li key={p.id} className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2 text-sm">
-                <span className="font-semibold">{p.name}</span>
-                <button onClick={() => toggle(p.id)} className={`rounded-md px-3 py-1 text-xs font-bold ${on ? "bg-card text-muted-foreground" : "bg-accent text-accent-foreground"}`}>
-                  {on ? "Disconnect" : "Connect"}
+                <span className="font-semibold">{p.name}{p.id === "google" ? <span className="ml-2 rounded bg-accent/15 px-1.5 text-[10px] font-bold uppercase text-accent">Live</span> : <span className="ml-2 text-[10px] uppercase text-muted-foreground">Demo</span>}
+                  {p.id === "google" && google.reconnect && <span className="block text-xs font-normal text-muted-foreground">Your Google access needs to be renewed.</span>}</span>
+                <button disabled={p.id === "google" && busy} onClick={() => (p.id === "google" ? onGoogle() : toggle(p.id))} className={`rounded-md px-3 py-1 text-xs font-bold ${on ? "bg-card text-muted-foreground" : "bg-accent text-accent-foreground"}`}>
+                  {p.id === "google" && busy ? "…" : on ? "Disconnect" : p.id === "google" && google.reconnect ? "Reconnect" : "Connect"}
                 </button>
               </li>
             );
@@ -29,7 +41,7 @@ export function IntegrationsDialog() {
         </ul>
         </div>
         ))}
-        <p className="text-xs text-muted-foreground">{synced.length} sales meetings synced. Personal and internal meetings are skipped.</p>
+        <p className="text-xs text-muted-foreground">{synced.length} sales meetings synced. Only meetings whose title names a client are kept.</p>
       </DialogContent>
     </Dialog>
   );
