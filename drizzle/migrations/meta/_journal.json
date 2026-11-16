@@ -8,6 +8,13 @@
       "when": 1794855944877,
       "tag": "0000_company_resources",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794856000581,
+      "tag": "0001_seed_demo_companies",
+      "breakpoints": true
     }
   ]
 }
