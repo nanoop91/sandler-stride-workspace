@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadSession } from "@/lib/session";
 import { Compass, Settings2, Plus, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
@@ -17,6 +18,8 @@ export function PursuitNavigator({ clientId, onReviewSource }: { clientId: strin
   const { data, setResponse, addFollowUp } = useClientPn(clientId);
   const [stage, setStage] = useState<PnStage>("Early");
   const [open, setOpen] = useState(true);
+  const [isManager, setIsManager] = useState(false);
+  useEffect(() => setIsManager(loadSession()?.role === "manager"), []);
   const list = criteria.filter((c) => c.stage === stage);
   const overall = pnScore(criteria, data);
 
@@ -38,7 +41,7 @@ export function PursuitNavigator({ clientId, onReviewSource }: { clientId: strin
           <div className="text-2xl font-extrabold text-primary">{overall}%</div>
           <div className="text-[10px] text-muted-foreground">Overall · not a close probability</div>
         </div>
-        <ConfigDialog criteria={criteria} onSave={save} onReset={reset} />
+        {isManager && <ConfigDialog criteria={criteria} onSave={save} onReset={reset} />}
         <button onClick={() => setOpen(!open)} className="text-xs font-semibold text-accent underline">{open ? "Collapse" : "Expand"}</button>
       </div>
 
