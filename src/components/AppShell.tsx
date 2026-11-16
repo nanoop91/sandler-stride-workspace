@@ -35,9 +35,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-7xl items-center gap-10 px-6 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-10 gap-y-2 px-4 py-3 sm:px-6">
           <Logo />
-          <nav className="flex gap-1">
+          <nav className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
             {[...tabs, ...(session?.role === "manager" ? [{ to: "/team", label: "Team" } as const] : [])].map((t) => (
               <Link
                 key={t.to}
