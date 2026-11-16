@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ResourceCard } from "@/routes/workspace.resources";
+import { ResourceCard } from "@/components/ResourceCard";
 import { applyMatches, learnMatches } from "@/lib/resources";
 import { useResources } from "@/lib/use-resources";
 import type { GateId } from "@/lib/sales-intel";
