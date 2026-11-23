@@ -49,6 +49,7 @@ export const completeGoogleCalendarConnect = createServerFn({ method: "POST" })
 export const disconnectGoogleCalendar = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    if (!GOOGLE_CALENDAR_ENABLED) throw new Error(PAUSED);
     const { getConnectionKeyForUser, deleteConnectionForUser } = await import("@/lib/appUserConnections.server");
     const { disconnectAppUser } = await import("@/integrations/lovable/appUserConnector");
     const key = await getConnectionKeyForUser(context.userId, CONNECTOR);

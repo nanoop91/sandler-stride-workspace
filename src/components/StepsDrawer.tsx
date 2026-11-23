@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CheckSquare, ChevronDown } from "lucide-react";
 import { STEPS, useDoneSteps } from "@/lib/next-steps";
 import { useClients, useEvents, fmtTime } from "@/lib/store";
+import { useIntegrations } from "@/lib/integrations";
 
 // "Today & Next Steps" button that drops down a combined agenda + checklist.
 export function StepsDrawer() {
@@ -13,6 +14,7 @@ export function StepsDrawer() {
   const clients = useClients();
   const todayStr = new Date().toISOString().slice(0, 10);
   const events = useEvents().filter((e) => e.date === todayStr).sort((a, b) => a.time.localeCompare(b.time));
+  const { google } = useIntegrations();
   const match = (id?: string) => clients.find((c) => c.id === id);
 
   useEffect(() => {
@@ -59,6 +61,7 @@ export function StepsDrawer() {
                 );
               })}
             </ol>
+            {!google.connected && <p className="mt-3 text-xs text-muted-foreground"><span className="font-semibold text-primary">Calendar not connected.</span> Showing events you added by hand.</p>}
           </section>
           <section className="p-5">
             <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><CheckSquare className="h-4 w-4 text-accent" /> Next steps · {left} open</h3>
