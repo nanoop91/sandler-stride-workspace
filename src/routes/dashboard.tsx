@@ -14,6 +14,7 @@ import { STAGES } from "@/lib/mock-data";
 import { useClients, useEvents, removeEvent, fmtTime } from "@/lib/store";
 import { AddEventDialog } from "@/components/AddEventDialog";
 import { IntegrationsDialog } from "@/components/IntegrationsDialog";
+import { useIntegrations } from "@/lib/integrations";
 import { X } from "lucide-react";
 import { defaultLayout, loadLayout, move, saveLayout, toggleWide, type Layout, type WidgetId } from "@/lib/dashboard-layout";
 
@@ -43,6 +44,7 @@ const LABELS: Record<WidgetId, string> = {
 function CalendarWidget() {
   const [day, setDay] = useState<Date>(new Date());
   const all = useEvents();
+  const { google } = useIntegrations();
   const clients = useClients();
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const key = iso(day);
@@ -69,6 +71,11 @@ function CalendarWidget() {
         })}
         {!list.length && <li className="text-xs text-muted-foreground">No events.</li>}
       </ul>
+      {!google.connected && (
+        <p className="mt-3 rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+          <span className="font-semibold text-primary">Calendar not connected.</span> Showing events you added by hand.
+        </p>
+      )}
     </Panel>
   );
 }

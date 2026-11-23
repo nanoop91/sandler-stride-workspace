@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  getGoogleCalendarEvents, startGoogleCalendarConnect, completeGoogleCalendarConnect, disconnectGoogleCalendar,
+  GOOGLE_CALENDAR_ENABLED, getGoogleCalendarEvents, startGoogleCalendarConnect, completeGoogleCalendarConnect, disconnectGoogleCalendar,
   type LiveEvent,
 } from "@/lib/googleCalendar.functions";
 import { loadSession } from "@/lib/session";
@@ -81,6 +81,7 @@ export function useIntegrations() {
   const disconnect = useServerFn(disconnectGoogleCalendar);
 
   const refresh = useCallback(async () => {
+    if (!GOOGLE_CALENDAR_ENABLED) { setG({ connected: false, reconnect: false, events: [], loaded: true }); return; }
     const { data } = await supabase.auth.getSession();
     if (!data.session) return;
     inflight ??= fetchEvents()
@@ -101,6 +102,7 @@ export function useIntegrations() {
   }, [refresh]);
 
   const connectGoogle = async () => {
+    if (!GOOGLE_CALENDAR_ENABLED) throw new Error("Google Calendar is temporarily disabled.");
     const popup = window.open("", "stride-google-oauth", "width=600,height=720");
     if (!popup) throw new Error("Popup blocked. Allow popups and try again.");
     let code: string | null;
@@ -124,6 +126,7 @@ export function useIntegrations() {
   const all: Provider[] = g.connected ? ["google", ...others] : others;
   return {
     connected: all, toggle, google: g, connectGoogle, disconnectGoogle,
+    googleEnabled: GOOGLE_CALENDAR_ENABLED,
     synced: [...salesEvents(others), ...g.events],
   };
 }

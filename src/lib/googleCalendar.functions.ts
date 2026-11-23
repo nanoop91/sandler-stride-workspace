@@ -10,11 +10,16 @@ const SCOPES = [
   "https://www.googleapis.com/auth/calendar.readonly",
 ];
 
+// Temporarily paused: no Google OAuth or Calendar API requests are made while false.
+export const GOOGLE_CALENDAR_ENABLED = false;
+const PAUSED = "Google Calendar is temporarily disabled.";
+
 export type LiveEvent = { id: string; date: string; time: string; title: string; clientId?: string; source: "google" };
 
 export const startGoogleCalendarConnect = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    if (!GOOGLE_CALENDAR_ENABLED) throw new Error(PAUSED);
     const clientKey = process.env["GOOGLE_CALENDAR_APP_USER_CONNECTOR_CLIENT_API_KEY"];
     if (!clientKey) throw new Error("Google Calendar is not configured.");
     const { authorizeAppUserOAuth } = await import("@/integrations/lovable/appUserConnector");
@@ -32,6 +37,7 @@ export const completeGoogleCalendarConnect = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string }) => input)
   .handler(async ({ data, context }) => {
+    if (!GOOGLE_CALENDAR_ENABLED) throw new Error(PAUSED);
     const { exchangeAppUserOAuthCode } = await import("@/integrations/lovable/appUserConnector");
     const { saveConnectionKeyForUser } = await import("@/lib/appUserConnections.server");
     const { connectionAPIKey, connectorId } = await exchangeAppUserOAuthCode(GATEWAY, data.code);
@@ -54,6 +60,7 @@ export const disconnectGoogleCalendar = createServerFn({ method: "POST" })
 export const getGoogleCalendarEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<{ connected: boolean; reconnectRequired?: boolean; events: LiveEvent[] }> => {
+    if (!GOOGLE_CALENDAR_ENABLED) return { connected: false, events: [] };
     const { getConnectionKeyForUser } = await import("@/lib/appUserConnections.server");
     const { callAsAppUser, appUserReconnectRequired } = await import("@/integrations/lovable/appUserConnector");
     const key = await getConnectionKeyForUser(context.userId, CONNECTOR);

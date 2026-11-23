@@ -6,7 +6,11 @@ import { useClients, useEvents, fmtTime } from "@/lib/store";
 
 function ClientMeetings({ clientId }: { clientId: string }) {
   const list = useEvents().filter((e) => e.clientId === clientId && e.source).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  if (!list.length) return null;
+  if (!list.length) return (
+    <div className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+      <span className="font-semibold text-primary">Calendar not connected.</span> No synced meetings for this client.
+    </div>
+  );
   return (
     <div className="mt-4 border-t border-border pt-3">
       <p className="mb-2 text-xs font-bold uppercase tracking-widest text-primary">From your calendar</p>

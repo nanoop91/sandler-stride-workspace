@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { PROVIDERS, useIntegrations } from "@/lib/integrations";
 
 export function IntegrationsDialog() {
-  const { connected, toggle, synced, google, connectGoogle, disconnectGoogle } = useIntegrations();
+  const { connected, toggle, synced, google, googleEnabled, connectGoogle, disconnectGoogle } = useIntegrations();
   const [busy, setBusy] = useState(false);
   const onGoogle = async () => {
     setBusy(true);
@@ -30,9 +30,10 @@ export function IntegrationsDialog() {
             const on = connected.includes(p.id);
             return (
               <li key={p.id} className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2 text-sm">
-                <span className="font-semibold">{p.name}{p.id === "google" ? <span className="ml-2 rounded bg-accent/15 px-1.5 text-[10px] font-bold uppercase text-accent">Live</span> : <span className="ml-2 text-[10px] uppercase text-muted-foreground">Demo</span>}
+                <span className="font-semibold">{p.name}{p.id === "google" && !googleEnabled ? <span className="ml-2 text-[10px] uppercase text-muted-foreground">Paused</span> : p.id === "google" ? <span className="ml-2 rounded bg-accent/15 px-1.5 text-[10px] font-bold uppercase text-accent">Live</span> : <span className="ml-2 text-[10px] uppercase text-muted-foreground">Demo</span>}
+                  {p.id === "google" && !googleEnabled && <span className="block text-xs font-normal text-muted-foreground">Calendar not connected — sync is temporarily off.</span>}
                   {p.id === "google" && google.reconnect && <span className="block text-xs font-normal text-muted-foreground">Your Google access needs to be renewed.</span>}</span>
-                <button disabled={p.id === "google" && busy} onClick={() => (p.id === "google" ? onGoogle() : toggle(p.id))} className={`rounded-md px-3 py-1 text-xs font-bold ${on ? "bg-card text-muted-foreground" : "bg-accent text-accent-foreground"}`}>
+                <button disabled={p.id === "google" && (busy || !googleEnabled)} onClick={() => (p.id === "google" ? onGoogle() : toggle(p.id))} className={`rounded-md px-3 py-1 text-xs font-bold disabled:opacity-50 ${on ? "bg-card text-muted-foreground" : "bg-accent text-accent-foreground"}`}>
                   {p.id === "google" && busy ? "…" : on ? "Disconnect" : p.id === "google" && google.reconnect ? "Reconnect" : "Connect"}
                 </button>
               </li>
