@@ -9,7 +9,7 @@ const field = "w-full rounded-lg bg-secondary px-3 py-2 text-sm outline-none foc
 
 async function readFile(file: File): Promise<string[][]> {
   if (/\.xlsx$/i.test(file.name)) {
-    const { default: readXlsx } = await import("read-excel-file");
+    const { default: readXlsx } = await import("read-excel-file/browser");
     const rows = await readXlsx(file);
     return rows.map((r) => r.map((c) => (c == null ? "" : c instanceof Date ? c.toISOString().slice(0, 10) : String(c))));
   }
