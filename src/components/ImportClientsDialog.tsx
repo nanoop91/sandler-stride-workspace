@@ -9,9 +9,9 @@ const field = "w-full rounded-lg bg-secondary px-3 py-2 text-sm outline-none foc
 
 async function readFile(file: File): Promise<string[][]> {
   if (/\.xlsx$/i.test(file.name)) {
-    const { default: readXlsx } = await import("read-excel-file/browser");
-    const rows = await readXlsx(file);
-    return rows.map((r) => r.map((c) => (c == null ? "" : c instanceof Date ? c.toISOString().slice(0, 10) : String(c))));
+    const { readSheet } = await import("read-excel-file/browser");
+    const rows = await readSheet(file);
+    return rows.map((r) => r.map((c: unknown) => (c == null ? "" : c instanceof Date ? c.toISOString().slice(0, 10) : String(c))));
   }
   if (/\.(csv|txt)$/i.test(file.name)) return parseCsv(await file.text());
   throw new Error("Please choose a .csv or .xlsx file.");
