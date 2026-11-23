@@ -68,3 +68,13 @@ export function useClientPn(clientId: string) {
   const removeFollowUp = (t: string) => setData({ ...data, followUps: data.followUps.filter((x) => x !== t) });
   return { data, setResponse, addFollowUp, removeFollowUp };
 }
+
+/** Apply several answers at once (e.g. from a reviewed transcript) without stale-state overwrites. */
+export function applyPnUpdates(clientId: string, criteria: Criterion[], updates: { criterionId: string; answer: PnAnswer; evidence: string }[]) {
+  const data = read<ClientPn>(clientKey(clientId), empty());
+  for (const u of updates) {
+    const c = criteria.find((x) => x.id === u.criterionId);
+    if (c) data.responses[c.id] = { answer: u.answer, evidence: u.evidence || answerFor(c, data).evidence, question: c.question };
+  }
+  write(clientKey(clientId), data);
+}

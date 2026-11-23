@@ -240,6 +240,7 @@ function Analyze({ call }: { call: Call }) {
     <div className="grid gap-4 lg:grid-cols-3">
       <Panel title="Sandler gate audit">
         <div className="mb-4 text-3xl font-extrabold text-primary">{gateScore(call)}%</div>
+        {call.aiAnalyzed && <div className="-mt-3 mb-3 text-[10px] font-semibold uppercase tracking-widest text-accent">AI-graded{call.reviewed?.length ? " · confirmed by rep" : ""}</div>}
         <ul className="space-y-2 text-sm">
           {GATES.map((g) => {
             const v = call.gates[g.id];
@@ -259,6 +260,14 @@ function Analyze({ call }: { call: Call }) {
             </div>
           ))}
         </div>
+        {!!call.reviewed?.length && (
+          <div className="mt-4 space-y-1 border-t border-border pt-3 text-xs">
+            <div className="font-semibold text-primary">Confirmed details</div>
+            {call.reviewed.map((r, i) => (
+              <div key={i}><span className="text-muted-foreground">{r.question}</span> <span className="font-semibold">{r.answer}</span>{r.changed && <span className="ml-1 text-accent">(changed)</span>}</div>
+            ))}
+          </div>
+        )}
       </Panel>
       <Panel title="Key moments">
         <ul className="space-y-3 text-sm">

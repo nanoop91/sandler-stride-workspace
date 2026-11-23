@@ -2,7 +2,7 @@
 
 ## Open
 - 2. Pursuit Navigator: full 19 criteria, mitigation fields, saved to database, manager review (needs the 19 criteria list)
-- 3. AI transcript analysis (Option B)
+- [x] 3. AI transcript analysis with rep confirmation step (calls still saved per browser; coaching links to Learn pending)
 - 4. Agency parent account: subaccounts, seats, rostering, CEO heat maps
 - 5. Google Calendar safe re-enable
 - 6. Company Resources file uploads + versions

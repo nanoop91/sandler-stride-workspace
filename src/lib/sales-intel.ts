@@ -36,6 +36,8 @@ export type Call = {
   nextSteps: string[];
   moments: { at: string; type: "Pain" | "Objection" | "Commitment" | "Missed"; text: string }[];
   transcript: { speaker: string; text: string; flag?: GateId }[];
+  aiAnalyzed?: boolean;
+  reviewed?: { question: string; answer: string; changed: boolean }[];
 };
 
 const brightline: Call[] = [
