@@ -103,3 +103,11 @@ export function fmtTime(t: string) {
   const hh = ((h ?? 0) + 11) % 12 + 1;
   return `${hh}:${String(m ?? 0).padStart(2, "0")} ${(h ?? 0) < 12 ? "AM" : "PM"}`;
 }
+
+/** Saves many clients in one write; returns the saved clients. */
+export function addClients(inputs: NewClient[]) {
+  const taken = allClients().map((x) => x.id);
+  const made = inputs.map((i) => { const c = buildClient(i, taken); c.lastActivity = "Imported from file"; c.stats = c.stats.map((s) => s.label === "Source" ? { ...s, value: "Import" } : s); taken.push(c.id); return c; });
+  write(CLIENTS_KEY, [...manualClients(), ...made]);
+  return made;
+}

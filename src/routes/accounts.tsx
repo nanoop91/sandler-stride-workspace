@@ -6,6 +6,7 @@ import { AccountsBoard } from "@/components/AccountsBoard";
 import { STAGES, type Stage } from "@/lib/mock-data";
 import { useClients } from "@/lib/store";
 import { AddClientDialog } from "@/components/AddClientDialog";
+import { ImportClientsDialog } from "@/components/ImportClientsDialog";
 
 export const Route = createFileRoute("/accounts")({
   head: () => ({
@@ -51,6 +52,7 @@ function Accounts() {
         <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-primary">
           <Link2 className="h-4 w-4 text-accent" /> Connect GoHighLevel
         </button>
+        <ImportClientsDialog />
         <AddClientDialog />
       </div>
       <Panel>
