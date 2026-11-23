@@ -3,7 +3,8 @@ import { Upload, Loader2, Sparkles } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { analyzeTranscript, saveImportedCall } from "@/lib/transcript-import";
+import { analyzeTranscript } from "@/lib/transcript-import";
+import { useSaveCall } from "@/lib/use-calls";
 import { analyzeTranscriptAi } from "@/lib/transcript-ai.functions";
 import { buildReviewedCall, transcriptLines, usableClarifications, type Clarification } from "@/lib/transcript-review";
 import { applyPnUpdates, usePnConfig } from "@/lib/pursuit-navigator";
@@ -14,6 +15,7 @@ const KIND_LABEL = { gate: "Sandler gate", pursuit: "Pursuit Navigator", note: "
 
 export function ImportTranscriptDialog({ clientId, onImported }: { clientId: string; onImported: () => void }) {
   const analyze = useServerFn(analyzeTranscriptAi);
+  const persist = useSaveCall(clientId);
   const { criteria } = usePnConfig();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("input");
@@ -40,16 +42,18 @@ export function ImportTranscriptDialog({ clientId, onImported }: { clientId: str
     }
   };
 
-  const save = () => {
+  const save = async () => {
     if (!ai) return;
     const { call, pn } = buildReviewedCall(text, title, ai, clar, answers);
-    saveImportedCall(clientId, call);
+    try { await persist.mutateAsync(call); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't save the call."); return; }
     if (pn.length) applyPnUpdates(clientId, criteria, pn);
     toast.success(pn.length ? `Call saved · ${pn.length} Pursuit Navigator answer${pn.length > 1 ? "s" : ""} updated` : "Call saved");
     done();
   };
 
-  const quick = () => { saveImportedCall(clientId, analyzeTranscript(text, title)); toast.success("Saved with quick keyword analysis"); done(); };
+  const quick = async () => {
+    try { await persist.mutateAsync(analyzeTranscript(text, title)); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't save the call."); return; }
+    toast.success("Saved with quick keyword analysis"); done(); };
 
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
@@ -108,7 +112,7 @@ export function ImportTranscriptDialog({ clientId, onImported }: { clientId: str
             ))}
           </ul>
           <div className="flex items-center gap-3">
-            <button onClick={save} className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save call</button>
+            <button onClick={save} disabled={persist.isPending} className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Save call</button>
             <button onClick={() => setStep("input")} className="text-xs font-semibold text-muted-foreground underline">Back</button>
           </div>
         </>)}

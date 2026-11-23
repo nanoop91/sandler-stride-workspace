@@ -41,6 +41,41 @@ export type Database = {
         }
         Relationships: []
       }
+      calls: {
+        Row: {
+          call: Json
+          client_id: string
+          company_id: string
+          created_at: string
+          id: string
+          rep_id: string
+        }
+        Insert: {
+          call: Json
+          client_id: string
+          company_id: string
+          created_at?: string
+          id?: string
+          rep_id?: string
+        }
+        Update: {
+          call?: Json
+          client_id?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          rep_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calls_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           created_at: string

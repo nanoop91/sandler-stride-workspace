@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useImportedCalls } from "@/lib/transcript-import";
+import { useImportedCalls } from "@/lib/use-calls";
 import { ImportTranscriptDialog } from "@/components/ImportTranscriptDialog";
 import { createFileRoute } from "@tanstack/react-router";
 import { useClients, useEvents, fmtTime } from "@/lib/store";
