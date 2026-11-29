@@ -3,6 +3,8 @@ import { Plug } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PROVIDERS, useIntegrations } from "@/lib/integrations";
+import { CrmSetup } from "@/components/CrmSetup";
+import { Button } from "@/components/ui/button";
 
 export function IntegrationsDialog() {
   const { connected, toggle, synced, google, googleEnabled, connectGoogle, disconnectGoogle } = useIntegrations();
@@ -20,8 +22,9 @@ export function IntegrationsDialog() {
       <DialogTrigger className="flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-primary shadow-[var(--shadow-card)] hover:border-accent">
         <Plug className="h-4 w-4" /> Integrations {connected.length > 0 && <span className="rounded-full bg-accent px-1.5 text-accent-foreground">{connected.length}</span>}
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[85dvh] max-w-md overflow-y-auto">
         <DialogHeader><DialogTitle className="text-primary">Integrations</DialogTitle></DialogHeader>
+        <CrmSetup />
         {(["Calendar", "Email", "Buyer intel"] as const).map((kind) => (
         <div key={kind}>
         <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">{kind}</h3>
@@ -33,9 +36,9 @@ export function IntegrationsDialog() {
                 <span className="font-semibold">{p.name}{p.id === "google" && !googleEnabled ? <span className="ml-2 text-[10px] uppercase text-muted-foreground">Paused</span> : p.id === "google" ? <span className="ml-2 rounded bg-accent/15 px-1.5 text-[10px] font-bold uppercase text-accent">Live</span> : <span className="ml-2 text-[10px] uppercase text-muted-foreground">Demo</span>}
                   {p.id === "google" && !googleEnabled && <span className="block text-xs font-normal text-muted-foreground">Calendar not connected — sync is temporarily off.</span>}
                   {p.id === "google" && google.reconnect && <span className="block text-xs font-normal text-muted-foreground">Your Google access needs to be renewed.</span>}</span>
-                <button disabled={p.id === "google" && (busy || !googleEnabled)} onClick={() => (p.id === "google" ? onGoogle() : toggle(p.id))} className={`rounded-md px-3 py-1 text-xs font-bold disabled:opacity-50 ${on ? "bg-card text-muted-foreground" : "bg-accent text-accent-foreground"}`}>
+                <Button size="sm" variant={on ? "outline" : "default"} disabled={p.id === "google" && (busy || !googleEnabled)} onClick={() => (p.id === "google" ? onGoogle() : toggle(p.id))}>
                   {p.id === "google" && busy ? "…" : on ? "Disconnect" : p.id === "google" && google.reconnect ? "Reconnect" : "Connect"}
-                </button>
+                </Button>
               </li>
             );
           })}

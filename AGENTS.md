@@ -23,3 +23,4 @@
 - Agency administration remains reachable without a client company; its authenticated RPCs independently verify agency membership, so first-client setup cannot bypass tenant access.
 - Roster assignment uses agency-checked database RPCs with serialized per-rep updates; only confirmed reps in the same agency or unassigned accounts can move, and historical calls stay in their original company.
 - Executive portfolio reads verify agency membership before using the caller's RLS client; paginated saved-call projections feed pure rollups, excluding unassessed gates and browser-only CRM/cookbook data so reporting cannot invent shared performance.
+- CRM setup drafts hold only nonsecret per-company/provider configuration, restricted through managed_company_ids and authenticated server functions; previews never populate Accounts or claim synchronization, so setup without credentials cannot leak tenant data or invent live CRM records.

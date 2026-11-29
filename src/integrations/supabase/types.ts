@@ -184,6 +184,41 @@ export type Database = {
           },
         ]
       }
+      crm_setup_drafts: {
+        Row: {
+          account_id: string
+          company_id: string
+          pipeline_id: string
+          provider: string
+          stage_mapping: Json
+          updated_at: string
+        }
+        Insert: {
+          account_id?: string
+          company_id: string
+          pipeline_id?: string
+          provider: string
+          stage_mapping?: Json
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          company_id?: string
+          pipeline_id?: string
+          provider?: string
+          stage_mapping?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_setup_drafts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resources: {
         Row: {
           ai_approved: boolean

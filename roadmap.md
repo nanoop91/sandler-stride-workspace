@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Open
+- CRM Option A completion: secure credential connection, live pipeline verification and synchronization for HighLevel/HubSpot await CRM access/credentials; current phase saves nonsecret setup drafts only.
 - 2. Pursuit Navigator: full 19 criteria, mitigation fields, saved to database, manager review (needs the 19 criteria list)
 - Growth Academy direct lesson URLs: internal information unavailable until client handoff; recommendations open the Academy homepage meanwhile.
 - Agency onboarding: invitation emails and manager-role assignment; current roster console assigns confirmed existing sales reps only.
@@ -12,6 +13,7 @@
 - 8. Handoff docs
 
 ## Done
+- HighLevel/HubSpot setup drafts: manager/agency-admin-only company-scoped cloud settings, editable example stage mappings and mapping preview; verified permissions, provider/company isolation, save/reload, and mobile dialog. No credentials stored, live requests, imported records, or writeback.
 - 4c. Executive portfolio: cross-subaccount saved-call performance, prior-period comparisons, gate heat map, coaching priorities and rep drilldowns; verified agency access isolation, filters/reload and mobile layout. Browser-only CRM/cookbook/Pursuit metrics excluded.
 - 4b. Agency console: seat pool/allocation editing, first-client creation, paginated rosters, existing rep assignment and same-agency moves, activation/deactivation; verified live quota/security tests and desktop/mobile flow. No billing changes or invitation emails.
 - Agency subaccount switcher: authenticated admin selection, isolated call/resource requests and user/company browser data; verified switching, saved-call separation, foreign-agency rejection, reload and independent tabs on desktop/mobile.
