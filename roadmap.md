@@ -5,7 +5,7 @@
 - Growth Academy direct lesson URLs: internal information unavailable until client handoff; recommendations open the Academy homepage meanwhile.
 - 4b. Agency subaccount switcher + seat allocation and rostering screens; migrate browser-local CRM/cookbook data before exposing cross-company switching.
 - 4c. Agency executive portfolio reporting using real shared performance data.
-- First agency provisioning: awaiting the agency name and designated administrator's existing Stride email (question clarified).
+- First agency provisioning: Growth Mindset Sales; designated administrator tiffany.koettel@sandler.com. Check existing account before granting access; no invitation sent.
 - 5. Google Calendar safe re-enable
 - 6. Company Resources file uploads + versions
 - 7. GoHighLevel live sync, Humantic API
