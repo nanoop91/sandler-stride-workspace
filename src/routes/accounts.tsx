@@ -15,6 +15,8 @@ export const Route = createFileRoute("/accounts")({
       { name: "description", content: "Your clients, their stage and recent activity." },
       { property: "og:title", content: "Accounts — Stride" },
       { property: "og:description", content: "Your clients, their stage and recent activity." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Accounts,
