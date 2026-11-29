@@ -9,6 +9,7 @@ import {
 } from "@/lib/googleCalendar.functions";
 import { loadSession } from "@/lib/session";
 import type { CalEvent } from "@/lib/store";
+import { tenantStorageKey, isHomeTenant } from "@/lib/tenant-storage";
 
 export type Provider = "google" | "zoom" | "teams" | "gmail" | "outlook" | "humantic";
 export const PROVIDERS: { id: Provider; name: string; kind: "Calendar" | "Email" | "Buyer intel" }[] = [
@@ -23,7 +24,7 @@ export const PROVIDERS: { id: Provider; name: string; kind: "Calendar" | "Email"
 export type SyncedEvent = CalEvent & { source: Provider; action?: string };
 
 const PING = "stride-integrations";
-const key = () => `stride-integrations-${loadSession()?.email ?? "guest"}`;
+const key = () => tenantStorageKey(`stride-integrations-${loadSession()?.email ?? "guest"}`);
 const offset = (d: number) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 
 // Raw feed each provider would return; internal/personal items get filtered out.
@@ -127,6 +128,6 @@ export function useIntegrations() {
   return {
     connected: all, toggle, google: g, connectGoogle, disconnectGoogle,
     googleEnabled: GOOGLE_CALENDAR_ENABLED,
-    synced: [...salesEvents(others), ...g.events],
+    synced: isHomeTenant() ? [...salesEvents(others), ...g.events] : [],
   };
 }

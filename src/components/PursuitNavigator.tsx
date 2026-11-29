@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { loadSession } from "@/lib/session";
+import { useState } from "react";
+import { useTenant } from "@/lib/tenant-context";
 import { Compass, Settings2, Plus, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
@@ -18,8 +18,7 @@ export function PursuitNavigator({ clientId, onReviewSource }: { clientId: strin
   const { data, setResponse, addFollowUp } = useClientPn(clientId);
   const [stage, setStage] = useState<PnStage>("Early");
   const [open, setOpen] = useState(true);
-  const [isManager, setIsManager] = useState(false);
-  useEffect(() => setIsManager(loadSession()?.role === "manager"), []);
+  const isManager = useTenant()?.isManager ?? false;
   const list = criteria.filter((c) => c.stage === stage);
   const overall = pnScore(criteria, data);
 

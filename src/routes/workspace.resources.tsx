@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ResourceCard } from "@/components/ResourceCard";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { Panel } from "@/components/AppShell";
 import { Switch } from "@/components/ui/switch";
 import { ResourceEditor } from "@/components/ResourceEditor";
 import { CATEGORIES, repCanSee, searchResources, type Category, type Resource } from "@/lib/resources";
 import { useResources } from "@/lib/use-resources";
-import { loadSession } from "@/lib/session";
+import { useTenant } from "@/lib/tenant-context";
 
 export const Route = createFileRoute("/workspace/resources")({
   head: () => ({
@@ -24,8 +24,7 @@ export const Route = createFileRoute("/workspace/resources")({
 });
 
 function Library() {
-  const [manager, setManager] = useState(false);
-  useEffect(() => setManager(loadSession()?.role === "manager"), []);
+  const manager = useTenant()?.isManager ?? false;
   const [asRep, setAsRep] = useState(false);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<Category | "all">("all");

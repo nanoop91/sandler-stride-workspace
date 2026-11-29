@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
 import { Award, Settings2 } from "lucide-react";
 import { AppShell, Panel } from "@/components/AppShell";
-import { loadSession } from "@/lib/session";
+import { useTenant } from "@/lib/tenant-context";
 import { load, monthTarget, save, total, type Metric } from "@/lib/cookbook";
 import { pursuitAvg, repMonth, repMonthScore, repScore, team, workdaysThisMonth } from "@/lib/team";
 
@@ -23,16 +23,18 @@ export const Route = createFileRoute("/team")({
 
 function Team() {
   const navigate = useNavigate();
+  const tenant = useTenant();
   const [ok, setOk] = useState(false);
   const [mode, setMode] = useState<"week" | "month">("week");
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [editing, setEditing] = useState(false);
   useEffect(() => {
     setMetrics(load().metrics);
-    if (loadSession()?.role === "manager") setOk(true);
+    if (tenant?.isManager) setOk(true);
     else navigate({ to: "/dashboard", replace: true });
-  }, [navigate]);
+  }, [navigate, tenant?.isManager]);
   if (!ok) return null;
+  if (!tenant?.isHome) return <AppShell><h1 className="mb-4 text-2xl font-extrabold text-primary">Team</h1><p className="text-sm text-muted-foreground">No shared performance reports for this subaccount yet.</p></AppShell>;
   const updMetric = (id: string, patch: Partial<Metric>) => {
     const next = metrics.map((m) => (m.id === id ? { ...m, ...patch } : m));
     setMetrics(next);

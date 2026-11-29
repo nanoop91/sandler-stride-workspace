@@ -1,5 +1,6 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { clients } from "@/lib/mock-data";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useClients } from "@/lib/store";
+import { StageBadge } from "@/components/AppShell";
 
 export const Route = createFileRoute("/workspace/")({
   head: () => ({
@@ -12,9 +13,14 @@ export const Route = createFileRoute("/workspace/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  beforeLoad: () => {
-    const first = clients[0];
-    if (first) throw redirect({ to: "/workspace/$id", params: { id: first.id } });
-  },
-  component: () => <p className="text-sm text-muted-foreground">No clients yet.</p>,
+  component: ChooseClient,
 });
+
+function ChooseClient() {
+  const clients = useClients();
+  return <div>
+    <h1 className="mb-5 text-2xl font-extrabold text-primary">Client workspaces</h1>
+    {clients.length ? <div className="divide-y divide-border">{clients.map((client) => <Link key={client.id} to="/workspace/$id" params={{ id: client.id }} className="flex items-center justify-between gap-4 py-4 text-sm font-semibold text-primary hover:text-accent"><span>{client.name}</span><StageBadge stage={client.stage} /></Link>)}</div>
+      : <p className="text-sm text-muted-foreground">No clients yet. <Link to="/accounts" className="font-semibold text-accent">Go to Accounts</Link></p>}
+  </div>;
+}

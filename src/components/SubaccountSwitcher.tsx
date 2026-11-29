@@ -15,7 +15,7 @@ export function SubaccountSwitcher() {
   const list = useServerFn(listSubaccounts);
   const { data, isPending, error, refetch } = useQuery({ queryKey: ["subaccounts", tenant?.userId, page], queryFn: () => list({ data: { page } }), enabled: !!tenant?.isAgencyAdmin && open });
   if (!tenant?.isAgencyAdmin) return null;
-  const rows = (data?.companies ?? []).filter((c) => c.id === tenant.companyId || tenant.agencyIds.includes(c.agency_id ?? "") || (tenant.isHome && c.id === tenant.companyId));
+  const rows = (data?.companies ?? []).filter((c) => c.id === tenant.homeCompanyId || tenant.agencyIds.includes(c.agency_id ?? ""));
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>

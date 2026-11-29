@@ -41,16 +41,8 @@ export const selectSubaccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { companyId: string }) => z.object({ companyId: z.uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { resolveCompany } = await import("@/lib/tenant.server");
-    const { data: membership, error } = await context.supabase.from("agency_members")
-      .select("agency_id").eq("user_id", context.userId).eq("role", "agency_admin").limit(100);
-    if (error || !membership?.length) throw new Error("Only agency administrators can switch subaccounts.");
-    const company = await resolveCompany(context.supabase, context.userId, data.companyId);
-    // Home company is allowed as a return destination; other choices must belong to
-    // an agency administered by the caller, even if another membership exists.
-    const { data: home } = await context.supabase.rpc("user_company", { _user_id: context.userId });
-    if (company.id !== home && !membership.some((m) => m.agency_id === company.agency_id)) throw new Error("You don't have access to this subaccount.");
-    return company;
+    const { resolveAgencySelection } = await import("@/lib/tenant.server");
+    return resolveAgencySelection(context.supabase, context.userId, data.companyId);
   });
 
 export const createSubaccount = createServerFn({ method: "POST" })

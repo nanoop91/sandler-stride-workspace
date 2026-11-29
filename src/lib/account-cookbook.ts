@@ -2,15 +2,16 @@
 // Logging against an account also credits today's cell of the global weekly cookbook.
 import { useEffect, useState } from "react";
 import { load, save, weekKey, DAYS, type Metric } from "@/lib/cookbook";
+import { tenantStorageKey } from "@/lib/tenant-storage";
 
 type State = Record<string, Record<string, Record<string, number>>>; // clientId -> week -> metricId -> n
 const KEY = "stride-account-tally";
 const PING = "stride-account-tally";
 
 const read = (): State => {
-  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+  try { return JSON.parse(localStorage.getItem(tenantStorageKey(KEY)) || "{}"); } catch { return {}; }
 };
-const write = (s: State) => { localStorage.setItem(KEY, JSON.stringify(s)); window.dispatchEvent(new Event(PING)); };
+const write = (s: State) => { localStorage.setItem(tenantStorageKey(KEY), JSON.stringify(s)); window.dispatchEvent(new Event(PING)); };
 
 export function useAccountCookbook(clientId: string) {
   const [s, setS] = useState<State>({});

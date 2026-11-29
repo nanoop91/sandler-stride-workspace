@@ -1,5 +1,6 @@
 // Sandler cookbook: user-defined weekly behavior metrics with weights.
 // Stored in the browser for now; swap load/save for a backend later.
+import { tenantStorageKey } from "@/lib/tenant-storage";
 export type Metric = { id: string; name: string; target: number; weight: number };
 export type WeekLog = Record<string, number[]>; // metricId -> Mon..Fri counts
 export type CookbookState = { metrics: Metric[]; weeks: Record<string, WeekLog> };
@@ -36,13 +37,13 @@ export function score(metrics: Metric[], log: WeekLog = {}) {
 
 export function load(): CookbookState {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(tenantStorageKey(KEY));
     return raw ? JSON.parse(raw) : defaultState;
   } catch {
     return defaultState;
   }
 }
-export const save = (s: CookbookState) => localStorage.setItem(KEY, JSON.stringify(s));
+export const save = (s: CookbookState) => localStorage.setItem(tenantStorageKey(KEY), JSON.stringify(s));
 
 /** Workdays (Mon–Fri) of a month, each mapped to its week log slot. month = "YYYY-MM". */
 export function monthDays(month: string) {

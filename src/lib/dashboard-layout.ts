@@ -1,4 +1,5 @@
 // Dashboard widget order, visibility and width, saved in the browser for now.
+import { tenantStorageKey } from "@/lib/tenant-storage";
 export const WIDGETS = ["cookbook", "learn", "calendar", "pipeline"] as const;
 export type WidgetId = (typeof WIDGETS)[number];
 export type Layout = { order: WidgetId[]; hidden: WidgetId[]; wide: WidgetId[] };
@@ -20,7 +21,7 @@ export const toggleWide = (l: Layout, id: WidgetId): Layout => ({
 
 export function loadLayout(): Layout {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(tenantStorageKey(KEY));
     if (!raw) return defaultLayout;
     const l = JSON.parse(raw) as Partial<Layout>;
     const ok = (w: string): w is WidgetId => (WIDGETS as readonly string[]).includes(w);
@@ -31,4 +32,4 @@ export function loadLayout(): Layout {
     return defaultLayout;
   }
 }
-export const saveLayout = (l: Layout) => localStorage.setItem(KEY, JSON.stringify(l));
+export const saveLayout = (l: Layout) => localStorage.setItem(tenantStorageKey(KEY), JSON.stringify(l));

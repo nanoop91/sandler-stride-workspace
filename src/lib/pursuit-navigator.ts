@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tenantStorageKey } from "@/lib/tenant-storage";
 
 export type PnStage = "Early" | "Mid" | "Late";
 export type PnAnswer = "Yes" | "No" | "Not yet";
@@ -35,8 +36,8 @@ export function validCriteria(cs: Criterion[]): boolean {
   return cs.length > 0 && cs.every((c) => c.question.trim() && Number.isInteger(c.weight) && c.weight >= 1 && c.weight <= 20);
 }
 
-const CFG_KEY = "stride.pn.config";
-const clientKey = (id: string) => `stride.pn.client.${id}`;
+const configKey = () => tenantStorageKey("stride.pn.config");
+const clientKey = (id: string) => tenantStorageKey(`stride.pn.client.${id}`);
 const EVT = "stride-pn-change";
 const empty = (): ClientPn => ({ responses: {}, followUps: [] });
 const read = <T,>(k: string, fb: T): T => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fb; } catch { return fb; } };
@@ -56,7 +57,7 @@ function useStored<T>(k: string, fb: () => T): [T, (v: T) => void] {
 }
 
 export function usePnConfig() {
-  const [criteria, setCriteria] = useStored<Criterion[]>(CFG_KEY, () => DEFAULT_CRITERIA);
+  const [criteria, setCriteria] = useStored<Criterion[]>(configKey(), () => DEFAULT_CRITERIA);
   return { criteria, save: setCriteria, reset: () => setCriteria(DEFAULT_CRITERIA) };
 }
 

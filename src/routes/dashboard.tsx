@@ -17,6 +17,7 @@ import { IntegrationsDialog } from "@/components/IntegrationsDialog";
 import { useIntegrations } from "@/lib/integrations";
 import { X } from "lucide-react";
 import { defaultLayout, loadLayout, move, saveLayout, toggleWide, type Layout, type WidgetId } from "@/lib/dashboard-layout";
+import { useTenant } from "@/lib/tenant-context";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -115,18 +116,19 @@ function PipelineWidget() {
 }
 
 function LearnWidget() {
-  const calls = CALLS["brightline"] ?? [];
+  const tenant = useTenant();
+  const calls = tenant?.isHome ? CALLS["brightline"] ?? [] : [];
   const call = calls[calls.length - 1];
   const picks = (call ? recommendedModules(call) : []).map((m) => ({ m, why: "Skipped on Brightline's last call." }));
   // Second pick: Up-Front Contracts are the cookbook behavior most often behind pace.
-  const ufc = MODULES.find((m) => m.tag === "ufc")!;
-  if (picks.length < 2) picks.push({ m: ufc, why: "Up-Front Contracts are behind weekly target." });
+  const ufc = MODULES.find((m) => m.tag === "ufc");
+  if (ufc && picks.length < 2) picks.push({ m: ufc, why: tenant?.isHome ? "Up-Front Contracts are behind weekly target." : "Sandler sales fundamentals." });
   const mods = picks.slice(0, 2);
   return (
     <section className="h-full overflow-hidden rounded-xl text-primary-foreground shadow-[var(--shadow-card)]" style={{ background: "var(--gradient-navy)" }}>
       <div className="flex items-center gap-2 px-5 pt-5 text-xs font-bold uppercase tracking-widest">
         <GraduationCap className="h-4 w-4 text-accent" /> Sandler Growth Academy
-        <span className="ml-auto mr-6 flex items-center gap-1 rounded-full bg-accent/20 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Sparkles className="h-3 w-3" /> AI picked</span>
+        {tenant?.isHome && <span className="ml-auto mr-6 flex items-center gap-1 rounded-full bg-accent/20 px-2 py-0.5 text-[10px] normal-case tracking-normal text-accent"><Sparkles className="h-3 w-3" /> AI picked</span>}
       </div>
       <div className="grid gap-3 p-5 md:grid-cols-2">
         {mods.map(({ m, why }) => (

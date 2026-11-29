@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft } from "lucide-react";
 import { Panel } from "@/components/AppShell";
 import { getResource } from "@/lib/resources.functions";
+import { useTenant } from "@/lib/tenant-context";
 
 export const Route = createFileRoute("/workspace/resources_/$rid")({
   head: () => ({
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/workspace/resources_/$rid")({
 function ResourcePage() {
   const { rid } = Route.useParams();
   const get = useServerFn(getResource);
-  const { data, isLoading } = useQuery({ queryKey: ["resources", rid], queryFn: () => get({ data: { id: rid } }) });
+  const tenant = useTenant();
+  const { data, isLoading } = useQuery({ queryKey: ["resources", tenant?.userId, tenant?.companyId, rid], enabled: !!tenant, queryFn: () => get({ data: { id: rid, ...(tenant ? { companyId: tenant.companyId } : {}) } }) });
   return (
     <div className="max-w-3xl">
       <Link to="/workspace/resources" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" /> All resources</Link>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { clients as mockClients, type Client, type Stage } from "@/lib/mock-data";
 import { useIntegrations } from "@/lib/integrations";
+import { tenantStorageKey, isHomeTenant } from "@/lib/tenant-storage";
 
 export type CalEvent = { id: string; date: string; time: string; title: string; clientId?: string };
 
@@ -21,14 +22,14 @@ const seedEvents = (): CalEvent[] => [
 function read<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(tenantStorageKey(key));
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
   }
 }
 function write(key: string, v: unknown) {
-  localStorage.setItem(key, JSON.stringify(v));
+  localStorage.setItem(tenantStorageKey(key), JSON.stringify(v));
   window.dispatchEvent(new Event(PING));
 }
 
@@ -45,8 +46,8 @@ function useSync<T>(get: () => T, initial: T) {
 }
 
 export const manualClients = () => read<Client[]>(CLIENTS_KEY, []);
-export const allClients = () => [...mockClients, ...manualClients()];
-export const useClients = () => useSync(allClients, mockClients);
+export const allClients = () => [...(isHomeTenant() ? mockClients : []), ...manualClients()];
+export const useClients = () => useSync(allClients, []);
 
 export type NewClient = { name: string; contact: string; email: string; phone: string; industry: string; stage: Stage; value: number; notes: string };
 
@@ -83,8 +84,8 @@ export function addClient(input: NewClient) {
 
 export const isManual = (id: string) => manualClients().some((c) => c.id === id);
 
-export const loadEvents = () => read<CalEvent[]>(EVENTS_KEY, seedEvents());
-const useLocalEvents = () => useSync(loadEvents, seedEvents());
+export const loadEvents = () => read<CalEvent[]>(EVENTS_KEY, isHomeTenant() ? seedEvents() : []);
+const useLocalEvents = () => useSync(loadEvents, []);
 // Manual events plus sales meetings synced from the user's connected calendars.
 export const useEvents = (): (CalEvent & { source?: string; action?: string })[] => {
   const local = useLocalEvents();

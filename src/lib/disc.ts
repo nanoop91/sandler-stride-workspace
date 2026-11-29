@@ -1,6 +1,7 @@
 // DISC buyer profiles. Keyword guess stands in for Humantic AI until it's connected.
 import { useEffect, useState } from "react";
 import type { Call } from "@/lib/sales-intel";
+import { tenantStorageKey } from "@/lib/tenant-storage";
 
 export type DiscType = "D" | "I" | "S" | "C";
 export type Disc = { primary: DiscType; secondary?: DiscType | undefined };
@@ -70,7 +71,7 @@ export const DEFAULT_DISC: Record<string, Disc> = {
 export const resolveDisc = (manual: Disc | null, guess: Disc | null, fallback?: Disc) =>
   manual ? { disc: manual, auto: false } : guess ? { disc: guess, auto: true } : fallback ? { disc: fallback, auto: false } : null;
 
-const key = (id: string) => `stride-disc-${id}`;
+const key = (id: string) => tenantStorageKey(`stride-disc-${id}`);
 const PING = "stride-disc";
 
 export function useClientDisc(clientId: string) {

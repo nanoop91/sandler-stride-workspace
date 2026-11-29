@@ -19,3 +19,13 @@ export async function requireCompanyManager(client: SupabaseClient<Database>, co
   const { data, error } = await client.rpc("managed_company_ids");
   if (error || !data?.includes(companyId)) throw new Error("Only this company's managers or agency administrators can edit resources.");
 }
+
+export async function resolveAgencySelection(client: SupabaseClient<Database>, userId: string, companyId: string) {
+  const { data: membership, error } = await client.from("agency_members")
+    .select("agency_id").eq("user_id", userId).eq("role", "agency_admin").limit(100);
+  if (error || !membership?.length) throw new Error("Only agency administrators can switch subaccounts.");
+  const company = await resolveCompany(client, userId, companyId);
+  const { data: home, error: homeError } = await client.rpc("user_company", { _user_id: userId });
+  if (homeError || (company.id !== home && !membership.some((m) => m.agency_id === company.agency_id))) throw new Error("You don't have access to this subaccount.");
+  return company;
+}

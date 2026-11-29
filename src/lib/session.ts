@@ -13,16 +13,19 @@ export async function signIn(email: string, password: string): Promise<Session> 
   if (error || !data.user) throw new Error("Wrong email or password.");
   const uid = data.user.id;
   const [{ data: member }, { data: roles }] = await Promise.all([
-    supabase.from("company_members").select("display_name").eq("user_id", uid).maybeSingle(),
+    supabase.from("company_members").select("display_name").eq("user_id", uid).eq("active", true).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", uid),
   ]);
   if (!member) {
-    await supabase.auth.signOut();
-    throw new Error("This account isn't linked to a company yet.");
+    const { data: agencies } = await supabase.from("agency_members").select("agency_id").eq("user_id", uid).eq("role", "agency_admin").limit(1);
+    if (!agencies?.length) {
+      await supabase.auth.signOut();
+      throw new Error("This account isn't linked to a company yet.");
+    }
   }
   const s: Session = {
     email: data.user.email ?? email,
-    name: member.display_name || (data.user.email ?? ""),
+    name: member?.display_name || (data.user.email ?? ""),
     role: roles?.some((r) => r.role === "manager") ? "manager" : "rep",
   };
   localStorage.setItem(KEY, JSON.stringify(s));

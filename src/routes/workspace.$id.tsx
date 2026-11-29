@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useImportedCalls } from "@/lib/use-calls";
+import { useTenant } from "@/lib/tenant-context";
 import { ImportTranscriptDialog } from "@/components/ImportTranscriptDialog";
 import { createFileRoute } from "@tanstack/react-router";
 import { useClients, useEvents, fmtTime } from "@/lib/store";
@@ -68,7 +69,8 @@ function ClientWorkspace() {
 function ClientView({ client }: { client: Client }) {
   const stageIdx = STAGES.indexOf(client.stage);
   const imported = useImportedCalls(client.id);
-  const base = callsFor(client.id, client.synopsis, client.nextSteps);
+  const tenant = useTenant();
+  const base = callsFor(tenant?.isHome ? client.id : `tenant:${client.id}`, client.synopsis, client.nextSteps);
   const calls = imported.length ? [...base.filter((c) => c.transcript.length), ...imported] : base;
   const [callIdx, setCallIdx] = useState(base.length - 1);
   const [jumpLast, setJumpLast] = useState(false);
@@ -82,7 +84,7 @@ function ClientView({ client }: { client: Client }) {
   const { manual, save } = useClientDisc(client.id);
   const lastImport = imported[imported.length - 1];
   const guess = lastImport ? guessDisc(lastImport.transcript, lastImport.transcript[0]?.speaker) : null;
-  const disc = resolveDisc(manual, guess, DEFAULT_DISC[client.id]);
+  const disc = resolveDisc(manual, guess, tenant?.isHome ? DEFAULT_DISC[client.id] : undefined);
 
   if (!call) return <p className="text-sm text-muted-foreground">No calls yet.</p>;
 

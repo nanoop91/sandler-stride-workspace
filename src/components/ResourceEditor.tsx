@@ -7,11 +7,13 @@ import { Switch } from "@/components/ui/switch";
 import { CATEGORIES, type Resource } from "@/lib/resources";
 import { saveResource, type ResourceInput } from "@/lib/resources.functions";
 import { STAGES } from "@/lib/mock-data";
+import { useTenant } from "@/lib/tenant-context";
 
 const blank: ResourceInput = { kind: "guidance", title: "", description: "", category: "Sales Process", tags: [], stage: null, body: "", url: "", status: "draft", visible_to_reps: false, ai_approved: false };
 
 export function ResourceEditor({ resource, open, onOpenChange }: { resource?: Resource | null; open: boolean; onOpenChange: (o: boolean) => void }) {
   const save = useServerFn(saveResource);
+  const tenant = useTenant();
   const qc = useQueryClient();
   const [f, setF] = useState<ResourceInput>(resource ? { ...resource, url: resource.url ?? "" } : blank);
   const [tags, setTags] = useState((resource?.tags ?? []).join(", "));
@@ -23,7 +25,8 @@ export function ResourceEditor({ resource, open, onOpenChange }: { resource?: Re
     e.preventDefault();
     setBusy(true);
     try {
-      await save({ data: { ...f, tags: tags.split(",") } });
+      if (!tenant) throw new Error("Select a client subaccount first.");
+      await save({ data: { ...f, tags: tags.split(","), companyId: tenant.companyId } });
       await qc.invalidateQueries({ queryKey: ["resources"] });
       toast.success("Saved");
       onOpenChange(false);

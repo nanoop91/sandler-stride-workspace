@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CheckSquare, ChevronDown } from "lucide-react";
-import { STEPS, useDoneSteps } from "@/lib/next-steps";
+import { useDoneSteps } from "@/lib/next-steps";
 import { useClients, useEvents, fmtTime } from "@/lib/store";
 import { useIntegrations } from "@/lib/integrations";
 
@@ -10,8 +10,9 @@ export function StepsDrawer() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { done, toggle } = useDoneSteps();
-  const left = STEPS.filter((s) => !done.includes(s.id)).length;
   const clients = useClients();
+  const steps = clients.filter((c) => c.stage !== "Closed Won").flatMap((c) => c.nextSteps.slice(0, 2).map((text, i) => ({ id: `${c.id}-${i}`, clientId: c.id, client: c.name, text })));
+  const left = steps.filter((s) => !done.includes(s.id)).length;
   const todayStr = new Date().toISOString().slice(0, 10);
   const events = useEvents().filter((e) => e.date === todayStr).sort((a, b) => a.time.localeCompare(b.time));
   const { google } = useIntegrations();
@@ -52,7 +53,7 @@ export function StepsDrawer() {
             <ol className="space-y-3 border-l-2 border-accent/30 pl-4">
               {events.map((e) => {
                 const c = match(e.clientId);
-                const step = c ? STEPS.find((s) => s.clientId === c.id) : undefined;
+                const step = c ? steps.find((s) => s.clientId === c.id) : undefined;
                 return (
                   <li key={e.id}>
                     <div className="text-sm"><span className="mr-2 text-xs font-bold text-accent">{fmtTime(e.time)}</span><span className="font-semibold text-primary">{e.title}</span></div>
@@ -66,7 +67,7 @@ export function StepsDrawer() {
           <section className="p-5">
             <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><CheckSquare className="h-4 w-4 text-accent" /> Next steps · {left} open</h3>
             <ul className="max-h-80 space-y-3 overflow-y-auto">
-              {STEPS.map((s) => (
+              {steps.map((s) => (
                 <li key={s.id}>
                   <Check id={s.id} text={s.text} />
                   <Link to="/workspace/$id" params={{ id: s.clientId }} className="ml-6 mt-1 inline-block rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent hover:bg-accent/20">{s.client}</Link>

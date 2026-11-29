@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 type Access = Awaited<ReturnType<typeof getTenantContext>>;
 type Company = NonNullable<Access["company"]>;
-type TenantValue = { companyId: string; company: Company; userId: string; isAgencyAdmin: boolean; agencyIds: string[]; isHome: boolean; isManager: boolean; switchCompany: (id: string) => Promise<void> };
+type TenantValue = { companyId: string; company: Company; userId: string; homeCompanyId: string | null; isAgencyAdmin: boolean; agencyIds: string[]; isHome: boolean; isManager: boolean; switchCompany: (id: string) => Promise<void> };
 const TenantContext = createContext<TenantValue | null>(null);
 export const useTenant = () => useContext(TenantContext);
 
@@ -102,7 +102,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-  return <TenantContext.Provider value={{ company, companyId: company.id, userId: access.userId, agencyIds: access.agencyIds, isAgencyAdmin: access.agencyIds.length > 0, isHome: company.id === access.homeCompanyId, isManager: access.isManager || access.agencyIds.includes(company.agency_id ?? ""), switchCompany }}>
+  return <TenantContext.Provider value={{ company, companyId: company.id, userId: access.userId, homeCompanyId: access.homeCompanyId, agencyIds: access.agencyIds, isAgencyAdmin: access.agencyIds.length > 0, isHome: company.id === access.homeCompanyId, isManager: (company.id === access.homeCompanyId && access.isManager) || access.agencyIds.includes(company.agency_id ?? ""), switchCompany }}>
     <div key={`${access.userId}:${company.id}`}>{children}</div>
   </TenantContext.Provider>;
 }
