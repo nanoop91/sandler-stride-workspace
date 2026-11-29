@@ -1,0 +1,2 @@
+drop policy "accessible companies" on public.companies;
+create policy "accessible companies" on public.companies for select to authenticated using (id = (select public.user_company((select auth.uid()))) or agency_id in (select public.admin_agency_ids()));

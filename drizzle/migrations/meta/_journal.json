@@ -43,6 +43,13 @@
       "when": 1795915229695,
       "tag": "0005_agency_roster_console",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795915571297,
+      "tag": "0006_agency_new_company_readback",
+      "breakpoints": true
     }
   ]
 }
