@@ -4,12 +4,14 @@ import { useTenant } from "@/lib/tenant-context";
 import { ImportTranscriptDialog } from "@/components/ImportTranscriptDialog";
 import { createFileRoute } from "@tanstack/react-router";
 import { useClients, useEvents, fmtTime } from "@/lib/store";
+import { useIntegrations } from "@/lib/integrations";
 
 function ClientMeetings({ clientId }: { clientId: string }) {
+  const { google } = useIntegrations();
   const list = useEvents().filter((e) => e.clientId === clientId && e.source).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (!list.length) return (
     <div className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-      <span className="font-semibold text-primary">Calendar not connected.</span> No synced meetings for this client.
+      <span className="font-semibold text-primary">{google.error ? "Calendar sync unavailable." : google.reconnect ? "Calendar needs reconnecting." : google.connected ? "No synced meetings for this client." : "Calendar not connected."}</span>
     </div>
   );
   return (
@@ -18,7 +20,7 @@ function ClientMeetings({ clientId }: { clientId: string }) {
       <ul className="space-y-2 text-sm">
         {list.map((e) => (
           <li key={e.id}>
-            <span className="mr-2 text-xs font-bold text-accent">{e.date.slice(5)} {fmtTime(e.time)}</span>{e.title}
+            <span className="mr-2 text-xs font-bold text-accent">{e.date.slice(5)} {e.time ? fmtTime(e.time) : "All day"}</span>{e.title}
             {e.action && <div className="ml-1 text-xs text-muted-foreground">→ {e.action}</div>}
           </li>
         ))}

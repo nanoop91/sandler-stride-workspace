@@ -2,10 +2,11 @@
 // Connecting a provider pulls its meetings in; only sales meetings (matched to a client) are kept.
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTenant } from "@/lib/tenant-context";
+import { CALENDAR_UNAVAILABLE } from "@/lib/google-calendar";
 import {
   GOOGLE_CALENDAR_ENABLED, getGoogleCalendarEvents, startGoogleCalendarConnect, completeGoogleCalendarConnect, disconnectGoogleCalendar,
-  type LiveEvent,
 } from "@/lib/googleCalendar.functions";
 import { loadSession } from "@/lib/session";
 import type { CalEvent } from "@/lib/store";
@@ -50,16 +51,9 @@ export const salesEvents = (connected: Provider[]): SyncedEvent[] =>
 
 const read = (): Provider[] => { try { return JSON.parse(localStorage.getItem(key()) || "[]"); } catch { return []; } };
 
-// Live Google Calendar state, shared across all hook users.
-type GState = { connected: boolean; reconnect: boolean; events: LiveEvent[]; loaded: boolean };
-let gState: GState = { connected: false, reconnect: false, events: [], loaded: false };
-const GPING = "stride-google-cal";
-const setG = (g: GState) => { gState = g; window.dispatchEvent(new Event(GPING)); };
-let inflight: Promise<void> | null = null;
-
-function waitForOAuth(popup: Window) {
+export function waitForOAuth(popup: Window) {
   return new Promise<string | null>((resolve, reject) => {
-    const cleanup = () => { window.removeEventListener("message", onMsg); window.clearInterval(poll); };
+    const cleanup = () => { window.removeEventListener("message", onMsg); window.clearInterval(poll); window.clearTimeout(timeout); };
     const onMsg = (e: MessageEvent) => {
       const t = e.data?.type;
       if (e.origin !== window.location.origin || e.source !== popup || e.data?.connectorId !== "google_calendar" ||
@@ -70,37 +64,42 @@ function waitForOAuth(popup: Window) {
     };
     window.addEventListener("message", onMsg);
     const poll = window.setInterval(() => { if (popup.closed) { cleanup(); reject(new Error("Window closed before finishing.")); } }, 500);
+    const timeout = window.setTimeout(() => { cleanup(); popup.close(); reject(new Error("Google Calendar connection timed out. Please try again.")); }, 180000);
   });
 }
 
 export function useIntegrations() {
   const [connected, setC] = useState<Provider[]>([]);
-  const [g, setGLocal] = useState<GState>(gState);
+  const tenant = useTenant();
+  const qc = useQueryClient();
   const fetchEvents = useServerFn(getGoogleCalendarEvents);
   const startConnect = useServerFn(startGoogleCalendarConnect);
   const complete = useServerFn(completeGoogleCalendarConnect);
   const disconnect = useServerFn(disconnectGoogleCalendar);
 
-  const refresh = useCallback(async () => {
-    if (!GOOGLE_CALENDAR_ENABLED) { setG({ connected: false, reconnect: false, events: [], loaded: true }); return; }
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) return;
-    inflight ??= fetchEvents()
-      .then((r) => setG({ connected: r.connected, reconnect: !!r.reconnectRequired, events: r.events, loaded: true }))
-      .catch((e) => { console.error(e); setG({ ...gState, loaded: true }); })
-      .finally(() => { inflight = null; });
-    await inflight;
-  }, [fetchEvents]);
+  const queryKey = ["google-calendar", tenant?.userId, tenant?.companyId];
+  const calendar = useQuery({
+    queryKey,
+    queryFn: () => tenant ? fetchEvents({ data: { companyId: tenant.companyId } }) : Promise.resolve({ connected: false, events: [] }),
+    enabled: GOOGLE_CALENDAR_ENABLED && !!tenant?.isHome,
+    staleTime: 60000, retry: false, refetchOnWindowFocus: false,
+  });
+  const g = {
+    connected: calendar.data?.connected ?? false,
+    reconnect: calendar.data?.reconnectRequired ?? false,
+    events: calendar.isError ? [] : calendar.data?.events ?? [],
+    loaded: !calendar.isFetching,
+    error: calendar.isError ? CALENDAR_UNAVAILABLE : calendar.data?.error,
+    partial: calendar.data?.partial ?? false,
+  };
+  const refresh = useCallback(() => calendar.refetch(), [calendar.refetch]);
 
   useEffect(() => {
     const on = () => setC(read());
-    const onG = () => setGLocal(gState);
     on();
     window.addEventListener(PING, on);
-    window.addEventListener(GPING, onG);
-    if (!gState.loaded) void refresh();
-    return () => { window.removeEventListener(PING, on); window.removeEventListener(GPING, onG); };
-  }, [refresh]);
+    return () => { window.removeEventListener(PING, on); };
+  }, []);
 
   const connectGoogle = async () => {
     if (!GOOGLE_CALENDAR_ENABLED) throw new Error("Google Calendar is temporarily disabled.");
@@ -113,10 +112,16 @@ export function useIntegrations() {
       popup.location.href = authorizationUrl;
       code = await done;
     } catch (e) { popup.close(); throw e; }
-    if (code) await complete({ data: { code } });
-    await refresh();
+    if (!code) throw new Error("Google Calendar needs offline access enabled before it can sync.");
+    await complete({ data: { code } });
+    await qc.invalidateQueries({ queryKey: ["google-calendar", tenant?.userId] });
   };
-  const disconnectGoogle = async () => { await disconnect(); setG({ connected: false, reconnect: false, events: [], loaded: true }); };
+  const disconnectGoogle = async () => {
+    await disconnect();
+    await qc.cancelQueries({ queryKey: ["google-calendar", tenant?.userId] });
+    qc.setQueryData(queryKey, { connected: false, events: [] });
+    await qc.invalidateQueries({ queryKey: ["google-calendar", tenant?.userId] });
+  };
 
   const toggle = (p: Provider) => {
     const next = connected.includes(p) ? connected.filter((x) => x !== p) : [...connected, p];
@@ -126,7 +131,7 @@ export function useIntegrations() {
   const others = connected.filter((p) => p !== "google");
   const all: Provider[] = g.connected ? ["google", ...others] : others;
   return {
-    connected: all, toggle, google: g, connectGoogle, disconnectGoogle,
+    connected: all, toggle, google: g, connectGoogle, disconnectGoogle, refreshGoogle: refresh,
     googleEnabled: GOOGLE_CALENDAR_ENABLED,
     synced: isHomeTenant() ? [...salesEvents(others), ...g.events] : [],
   };

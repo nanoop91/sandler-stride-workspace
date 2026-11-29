@@ -14,6 +14,7 @@
 - Company Resources use one shared `resources` table read through src/lib/resources.functions.ts; matching rules for Learn/Apply live in src/lib/resources.ts and must stay explicit (tag/stage), never invented.
 
 - Per-rep Google Calendar uses the App User Connector: encrypted keys in app_user_connections via src/lib/googleCalendar.functions.ts; only events whose title names a client are kept (src/lib/calendarMatch.ts) so personal meetings never surface.
+- Calendar reads use user/company-keyed query caches and bounded, non-blocking server results; home-only sample matching prevents calendar data from crossing tenants, and OAuth starts only on explicit user action.
 - AI transcript grading runs in src/lib/ai/transcript-ai.server.ts behind the authenticated analyzeTranscriptAi server fn; the rep confirms AI clarifications in ImportTranscriptDialog before save, and src/lib/transcript-review.ts is the single place AI output + answers become a Call — keeps prompts/keys server-side and the merge testable.
 - Transcript coaching uses the selected call's finalized gates and the explicit gate-to-module catalog in sales-intel.ts for Analyze, Learn, and Apply; never invent lesson URLs or treat unassessed gates as missed.
 - Agency administrators are scoped through agency_members, never global user metadata; company access and seat quotas are enforced by database policies/triggers to prevent cross-agency escalation.

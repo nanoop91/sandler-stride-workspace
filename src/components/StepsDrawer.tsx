@@ -56,13 +56,13 @@ export function StepsDrawer() {
                 const step = c ? steps.find((s) => s.clientId === c.id) : undefined;
                 return (
                   <li key={e.id}>
-                    <div className="text-sm"><span className="mr-2 text-xs font-bold text-accent">{fmtTime(e.time)}</span><span className="font-semibold text-primary">{e.title}</span></div>
+                    <div className="text-sm"><span className="mr-2 text-xs font-bold text-accent">{e.time ? fmtTime(e.time) : "All day"}</span><span className="font-semibold text-primary">{e.title}</span></div>
                     {c && <Link to="/workspace/$id" params={{ id: c.id }} className="text-xs font-semibold text-accent hover:underline">Prep {e.action ? "· " + e.action : step ? "· " + step.text : ""}</Link>}
                   </li>
                 );
               })}
             </ol>
-            {!google.connected && <p className="mt-3 text-xs text-muted-foreground"><span className="font-semibold text-primary">Calendar not connected.</span> Showing events you added by hand.</p>}
+            {(google.error || google.reconnect || !google.connected) && <p className="mt-3 text-xs text-muted-foreground"><span className="font-semibold text-primary">{google.error ? "Calendar sync unavailable." : google.reconnect ? "Calendar needs reconnecting." : "Calendar not connected."}</span> Your saved events remain available.</p>}
           </section>
           <section className="p-5">
             <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><CheckSquare className="h-4 w-4 text-accent" /> Next steps · {left} open</h3>
