@@ -22,3 +22,4 @@
 - Legacy browser data is copied once to the original user's home-company namespace without deleting originals; sample CRM/reporting data is limited to the home context and never populated into other subaccounts.
 - Agency administration remains reachable without a client company; its authenticated RPCs independently verify agency membership, so first-client setup cannot bypass tenant access.
 - Roster assignment uses agency-checked database RPCs with serialized per-rep updates; only confirmed reps in the same agency or unassigned accounts can move, and historical calls stay in their original company.
+- Executive portfolio reads verify agency membership before using the caller's RLS client; paginated saved-call projections feed pure rollups, excluding unassessed gates and browser-only CRM/cookbook data so reporting cannot invent shared performance.

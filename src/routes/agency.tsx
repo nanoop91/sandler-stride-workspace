@@ -1,5 +1,5 @@
 import { Suspense, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Building2, ChevronLeft, ChevronRight, Plus, Settings2, UserPlus, Users } from "lucide-react";
@@ -41,7 +41,7 @@ function AgencyConsole({ userId }: { userId: string }) {
   const agencyId = selected || agencies[0]?.id;
   return <>
     <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <h1 className="text-2xl font-extrabold text-primary">Agency</h1>
+      <div className="flex flex-wrap items-center gap-4"><h1 className="text-2xl font-extrabold text-primary">Agency</h1><Button asChild variant="outline"><Link to="/portfolio">Executive portfolio</Link></Button></div>
       {agencyId && <Select value={agencyId} onValueChange={setSelected}><SelectTrigger aria-label="Agency" className="w-full sm:w-72"><SelectValue /></SelectTrigger><SelectContent>{agencies.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}</SelectContent></Select>}
     </div>
     {agencyId ? <Suspense fallback={<p role="status">Loading seats…</p>}><AgencyDetail key={agencyId} agencyId={agencyId} userId={userId} /></Suspense> : <p className="text-muted-foreground">No agencies assigned.</p>}
