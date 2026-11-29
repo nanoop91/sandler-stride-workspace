@@ -29,6 +29,13 @@
       "when": 1795472227835,
       "tag": "0003_create_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795913503390,
+      "tag": "0004_agency_tenant_foundation",
+      "breakpoints": true
     }
   ]
 }

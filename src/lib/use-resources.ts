@@ -5,5 +5,5 @@ import { listResources } from "@/lib/resources.functions";
 // Fetched in the browser only: the session lives there, not on the server render.
 export function useResources() {
   const list = useServerFn(listResources);
-  return useQuery(queryOptions({ queryKey: ["resources"], queryFn: () => list() }));
+  return useQuery(queryOptions({ queryKey: ["resources"], queryFn: () => list({ data: {} }) }));
 }

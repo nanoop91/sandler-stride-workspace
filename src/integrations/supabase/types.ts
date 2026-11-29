@@ -14,6 +14,53 @@ export type Database = {
   }
   public: {
     Tables: {
+      agencies: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          seat_pool: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          seat_pool?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          seat_pool?: number
+        }
+        Relationships: []
+      }
+      agency_members: {
+        Row: {
+          agency_id: string
+          role: Database["public"]["Enums"]["agency_role"]
+          user_id: string
+        }
+        Insert: {
+          agency_id: string
+          role?: Database["public"]["Enums"]["agency_role"]
+          user_id: string
+        }
+        Update: {
+          agency_id?: string
+          role?: Database["public"]["Enums"]["agency_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_members_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_user_connections: {
         Row: {
           connection_key_ciphertext: string
@@ -78,34 +125,51 @@ export type Database = {
       }
       companies: {
         Row: {
+          agency_id: string | null
           created_at: string
           id: string
           name: string
+          seat_limit: number | null
         }
         Insert: {
+          agency_id?: string | null
           created_at?: string
           id?: string
           name: string
+          seat_limit?: number | null
         }
         Update: {
+          agency_id?: string | null
           created_at?: string
           id?: string
           name?: string
+          seat_limit?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "companies_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       company_members: {
         Row: {
+          active: boolean
           company_id: string
           display_name: string
           user_id: string
         }
         Insert: {
+          active?: boolean
           company_id: string
           display_name?: string
           user_id: string
         }
         Update: {
+          active?: boolean
           company_id?: string
           display_name?: string
           user_id?: string
@@ -208,6 +272,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accessible_company_ids: { Args: never; Returns: string[] }
+      admin_agency_ids: { Args: never; Returns: string[] }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -215,9 +281,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      managed_company_ids: { Args: never; Returns: string[] }
       user_company: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
+      agency_role: "agency_admin"
       app_role: "rep" | "manager"
       resource_category:
         | "Sales Process"
@@ -354,6 +422,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      agency_role: ["agency_admin"],
       app_role: ["rep", "manager"],
       resource_category: [
         "Sales Process",

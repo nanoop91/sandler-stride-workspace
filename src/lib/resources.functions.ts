@@ -7,21 +7,26 @@ const COLS = "id, kind, title, description, category, tags, stage, body, url, st
 // Row-level rules decide visibility: reps only get published + visible rows of their company.
 export const listResources = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase.from("resources").select(COLS).order("updated_at", { ascending: false });
+  .inputValidator((input: { companyId?: string } = {}) => input)
+  .handler(async ({ data: input, context }) => {
+    const { resolveCompany } = await import("@/lib/tenant.server");
+    const company = await resolveCompany(context.supabase, context.userId, input.companyId);
+    const { data, error } = await context.supabase.from("resources").select(COLS).eq("company_id", company.id).order("updated_at", { ascending: false }).limit(1000);
     if (error) throw new Error("Couldn't load resources.");
     return data as Resource[];
   });
 
 export const getResource = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => d)
+  .inputValidator((d: { id: string; companyId?: string }) => d)
   .handler(async ({ data, context }) => {
-    const { data: row } = await context.supabase.from("resources").select(COLS).eq("id", data.id).maybeSingle();
+    const { resolveCompany } = await import("@/lib/tenant.server");
+    const company = await resolveCompany(context.supabase, context.userId, data.companyId);
+    const { data: row } = await context.supabase.from("resources").select(COLS).eq("company_id", company.id).eq("id", data.id).maybeSingle();
     return (row as Resource | null) ?? null;
   });
 
-export type ResourceInput = Omit<Resource, "id" | "created_by" | "updated_at"> & { id?: string };
+export type ResourceInput = Omit<Resource, "id" | "created_by" | "updated_at"> & { id?: string; companyId?: string };
 
 export const saveResource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -33,8 +38,9 @@ export const saveResource = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: isManager } = await supabase.rpc("has_role", { _user_id: userId, _role: "manager" });
-    if (!isManager) throw new Error("Only managers can edit resources.");
+    const { resolveCompany, requireCompanyManager } = await import("@/lib/tenant.server");
+    const company = await resolveCompany(supabase, userId, data.companyId);
+    await requireCompanyManager(supabase, company.id);
     const row = {
       kind: data.kind, title: data.title.trim(), description: data.description, category: data.category,
       tags: data.tags.map((t) => t.trim()).filter(Boolean), stage: data.stage || null,
@@ -42,12 +48,11 @@ export const saveResource = createServerFn({ method: "POST" })
       status: data.status, visible_to_reps: data.visible_to_reps, ai_approved: data.ai_approved,
     };
     if (data.id) {
-      const { error } = await supabase.from("resources").update(row).eq("id", data.id);
-      if (error) throw new Error("Couldn't save.");
+      const { data: updated, error } = await supabase.from("resources").update(row).eq("company_id", company.id).eq("id", data.id).select("id").maybeSingle();
+      if (error || !updated) throw new Error("Couldn't save.");
       return { id: data.id };
     }
-    const { data: company } = await supabase.rpc("user_company", { _user_id: userId });
-    const { data: ins, error } = await supabase.from("resources").insert({ ...row, company_id: company as string, created_by: userId }).select("id").single();
+    const { data: ins, error } = await supabase.from("resources").insert({ ...row, company_id: company.id, created_by: userId }).select("id").single();
     if (error) throw new Error("Couldn't save.");
     return { id: ins.id };
   });
