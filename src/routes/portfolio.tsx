@@ -25,7 +25,7 @@ export const Route = createFileRoute("/portfolio")({
     { property: "og:description", content: "Compare client subaccounts and focus coaching across your agency." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
-  errorComponent: ({ error, reset }) => <AppShell><h1 className="text-xl font-bold text-primary">Portfolio unavailable</h1><p role="alert" className="my-4 text-muted-foreground">{error.message}</p><Button onClick={reset}>Try again</Button></AppShell>,
+  errorComponent: ({ error, reset }) => <AppShell><h1 className="text-xl font-bold text-primary">Portfolio unavailable</h1><p role="alert" className="my-4 text-muted-foreground">{error instanceof Error ? error.message : "Couldn't load the report."}</p><Button onClick={reset}>Try again</Button></AppShell>,
   component: PortfolioPage,
 });
 
@@ -59,7 +59,7 @@ function Portfolio({ userId }: { userId: string }) {
 
 function PortfolioReport({ agencyId, userId, days }: { agencyId: string; userId: string; days: number }) {
   const read = useServerFn(getAgencyPortfolio);
-  const { data, refetch, isFetching } = useSuspenseQuery({ queryKey: ["agency-portfolio", userId, agencyId, days], queryFn: () => read({ data: { agencyId, days } }) });
+  const { data, refetch, isFetching } = useSuspenseQuery({ queryKey: ["agency-portfolio", userId, agencyId, days], queryFn: () => read({ data: { agencyId, days } }), retry: false });
   const search = Route.useSearch(), navigate = Route.useNavigate();
   const company = data.companies.find((c) => c.id === search.client);
   return <>

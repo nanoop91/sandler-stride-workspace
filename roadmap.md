@@ -4,7 +4,7 @@
 - 2. Pursuit Navigator: full 19 criteria, mitigation fields, saved to database, manager review (needs the 19 criteria list)
 - Growth Academy direct lesson URLs: internal information unavailable until client handoff; recommendations open the Academy homepage meanwhile.
 - Agency onboarding: invitation emails and manager-role assignment; current roster console assigns confirmed existing sales reps only.
-- 4c. Agency executive portfolio reporting: implementation and live access verification in progress.
+- Shared CRM/cookbook/Pursuit reporting: move browser-only data into shared storage before adding these metrics to agency rollups.
 - First agency administrator: tiffany.koettel@sandler.com needs a Stride account before access can be assigned (no existing account found; no invitation sent).
 - 5. Google Calendar safe re-enable
 - 6. Company Resources file uploads + versions
@@ -12,6 +12,7 @@
 - 8. Handoff docs
 
 ## Done
+- 4c. Executive portfolio: cross-subaccount saved-call performance, prior-period comparisons, gate heat map, coaching priorities and rep drilldowns; verified agency access isolation, filters/reload and mobile layout. Browser-only CRM/cookbook/Pursuit metrics excluded.
 - 4b. Agency console: seat pool/allocation editing, first-client creation, paginated rosters, existing rep assignment and same-agency moves, activation/deactivation; verified live quota/security tests and desktop/mobile flow. No billing changes or invitation emails.
 - Agency subaccount switcher: authenticated admin selection, isolated call/resource requests and user/company browser data; verified switching, saved-call separation, foreign-agency rejection, reload and independent tabs on desktop/mobile.
 - 4a. Agency foundation: agency-scoped admin memberships, subaccount seat quotas, database access isolation, tenant-scoped calls/resources functions, and validated subaccount selection service.
