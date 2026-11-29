@@ -32,11 +32,12 @@ import { AccountCookbook } from "@/components/AccountCookbook";
 import { DiscBadge } from "@/components/DiscBadge";
 import { BuyerPersonalityCard } from "@/components/BuyerPersonalityCard";
 import { DEFAULT_DISC, guessDisc, resolveDisc, useClientDisc } from "@/lib/disc";
-import { Sparkles, ExternalLink, Check, X, Minus } from "lucide-react";
+import { Sparkles, ExternalLink, Check, X, Minus, BookOpen } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Panel, StageBadge } from "@/components/AppShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getClient, STAGES, type Client } from "@/lib/mock-data";
-import { GATES, callsFor, missedGates, recommendedModules, gateScore, type Call } from "@/lib/sales-intel";
+import { GATES, callsFor, missedGates, recommendedModules, gateScore, type Call, type GateId } from "@/lib/sales-intel";
 
 export const Route = createFileRoute("/workspace/$id")({
   // Manual clients live in the browser, so resolve the client in the component.
@@ -74,13 +75,16 @@ function ClientView({ client }: { client: Client }) {
   useEffect(() => { if (jumpLast) { setCallIdx(calls.length - 1); setJumpLast(false); } }, [jumpLast, calls.length]);
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState("learn");
+  const [focusedGate, setFocusedGate] = useState<GateId | null>(null);
   const pn = useClientPn(client.id);
-  const call = calls[callIdx] ?? calls[0]!;
-  const missed = missedGates(call);
+  const call = calls[callIdx] ?? calls[0];
+  const missed = call ? missedGates(call) : [];
   const { manual, save } = useClientDisc(client.id);
   const lastImport = imported[imported.length - 1];
   const guess = lastImport ? guessDisc(lastImport.transcript, lastImport.transcript[0]?.speaker) : null;
   const disc = resolveDisc(manual, guess, DEFAULT_DISC[client.id]);
+
+  if (!call) return <p className="text-sm text-muted-foreground">No calls yet.</p>;
 
   return (
     <div className="min-w-0">
@@ -175,7 +179,7 @@ function ClientView({ client }: { client: Client }) {
 
       <PursuitNavigator clientId={client.id} onReviewSource={() => setTab("analyze")} />
 
-      <Tabs value={tab} onValueChange={setTab} className="mt-6">
+      <Tabs value={tab} onValueChange={(value) => { setFocusedGate(null); setTab(value); }} className="mt-6">
         <TabsList className="h-auto bg-card p-1">
           {["learn", "apply", "analyze"].map((t) => (
             <TabsTrigger key={t} value={t} className="px-8 py-2 font-semibold capitalize data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
@@ -183,32 +187,42 @@ function ClientView({ client }: { client: Client }) {
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="learn"><MatchedResources mode="learn" missed={missed} stage={client.stage} /><Learn call={call} /></TabsContent>
+        <TabsContent value="learn"><MatchedResources mode="learn" missed={missed} stage={client.stage} /><Learn call={call} focusedGate={focusedGate} /></TabsContent>
         <TabsContent value="apply" className="space-y-4"><MatchedResources mode="apply" missed={missed} stage={client.stage} /><BuyerPersonalityCard disc={disc?.disc ?? null} contact={client.contact} /><Apply call={call} client={client.contact} /></TabsContent>
         <TabsContent value="analyze">
           <div className="mb-4 flex justify-end"><ImportTranscriptDialog clientId={client.id} onImported={() => setJumpLast(true)} /></div>
-          <Analyze call={call} />
+          <Analyze call={call} onReviewGate={(gate) => { setFocusedGate(gate); setTab("learn"); }} />
         </TabsContent>
       </Tabs>
     </div>
   );
 }
 
-function Learn({ call }: { call: Call }) {
+function Learn({ call, focusedGate }: { call: Call; focusedGate: GateId | null }) {
   const missed = missedGates(call);
+  useEffect(() => {
+    if (!focusedGate) return;
+    const lesson = document.getElementById(`lesson-${focusedGate}`);
+    lesson?.scrollIntoView({ block: "center", behavior: "instant" });
+    lesson?.focus({ preventScroll: true });
+  }, [focusedGate]);
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {recommendedModules(call).map((m) => (
+        <div key={m.id} id={`lesson-${m.tag}`} tabIndex={-1} className={focusedGate === m.tag ? "rounded-lg ring-2 ring-primary ring-offset-2 ring-offset-background" : "rounded-lg focus-visible:ring-2 focus-visible:ring-ring"}>
         <Panel key={m.id}>
           <div className="text-xs font-semibold uppercase text-accent">Sandler Growth Academy · {m.minutes} min</div>
           <h3 className="mt-1 text-lg font-bold text-primary">{m.title}</h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            {missed.includes(m.tag) ? `Recommended: this step was skipped on "${call.title}".` : "Recommended: next step in the process."}
+            {missed.includes(m.tag) ? `Recommended: ${GATES.find((g) => g.id === m.tag)?.label} was not confirmed in "${call.title}".` : "Recommended: next step in the process."}
           </p>
-          <a href={m.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
-            Open lesson <ExternalLink className="h-4 w-4" />
-          </a>
+          <Button asChild className="mt-4">
+            <a href={m.url} target="_blank" rel="noreferrer">
+              Open Growth Academy <ExternalLink className="h-4 w-4" />
+            </a>
+          </Button>
         </Panel>
+        </div>
       ))}
     </div>
   );
@@ -232,7 +246,7 @@ function Apply({ call, client }: { call: Call; client: string }) {
   );
 }
 
-function Analyze({ call }: { call: Call }) {
+function Analyze({ call, onReviewGate }: { call: Call; onReviewGate: (gate: GateId) => void }) {
   if (!call.transcript.length) {
     return <Panel><p className="py-10 text-center text-sm text-muted-foreground">No call recordings yet.</p></Panel>;
   }
@@ -245,9 +259,14 @@ function Analyze({ call }: { call: Call }) {
           {GATES.map((g) => {
             const v = call.gates[g.id];
             return (
-              <li key={g.id} className="flex items-center gap-2">
+              <li key={g.id} className="flex flex-wrap items-center gap-2">
                 {v === true ? <Check className="h-4 w-4 text-accent" /> : v === false ? <X className="h-4 w-4 text-destructive" /> : <Minus className="h-4 w-4 text-muted-foreground" />}
                 <span className={v === undefined ? "text-muted-foreground" : ""}>{g.label}</span>
+                {v === false && (
+                  <Button variant="link" size="sm" className="ml-auto h-auto whitespace-normal px-0 text-xs" onClick={() => onReviewGate(g.id)} aria-label={`Review ${g.label} in Learn`}>
+                    <BookOpen className="h-4 w-4" /> Review in Learn
+                  </Button>
+                )}
               </li>
             );
           })}
