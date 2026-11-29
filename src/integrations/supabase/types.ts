@@ -274,6 +274,22 @@ export type Database = {
     Functions: {
       accessible_company_ids: { Args: never; Returns: string[] }
       admin_agency_ids: { Args: never; Returns: string[] }
+      agency_assign_rep: {
+        Args: { _company_id: string; _email: string }
+        Returns: undefined
+      }
+      agency_console: {
+        Args: { _agency_id: string; _page?: number }
+        Returns: Json
+      }
+      agency_roster: {
+        Args: { _company_id: string; _page?: number }
+        Returns: Json
+      }
+      agency_set_member_active: {
+        Args: { _active: boolean; _company_id: string; _user_id: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

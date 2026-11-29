@@ -20,3 +20,5 @@
 - Every call/resource request carries the selected company id and resolves it through RLS; defaulting to the existing company is only for legacy callers, never a browser permission check.
 - TenantProvider verifies company access before rendering private pages and remounts their state on switching; cancel/clear query caches and use user/company-scoped browser storage so client data cannot bleed across accounts or tabs.
 - Legacy browser data is copied once to the original user's home-company namespace without deleting originals; sample CRM/reporting data is limited to the home context and never populated into other subaccounts.
+- Agency administration remains reachable without a client company; its authenticated RPCs independently verify agency membership, so first-client setup cannot bypass tenant access.
+- Roster assignment uses agency-checked database RPCs with serialized per-rep updates; only confirmed reps in the same agency or unassigned accounts can move, and historical calls stay in their original company.

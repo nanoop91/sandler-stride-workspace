@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { agencyActionError, seatCount } from "@/lib/agency-console";
 
 export const getTenantContext = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -48,12 +49,12 @@ export const selectSubaccount = createServerFn({ method: "POST" })
 export const createSubaccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { agencyId: string; name: string; seatLimit: number }) => z.object({
-    agencyId: z.uuid(), name: z.string().trim().min(1).max(200), seatLimit: z.number().int().min(0),
+    agencyId: z.uuid(), name: z.string().trim().min(1).max(200), seatLimit: seatCount,
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase.from("companies").insert({
       agency_id: data.agencyId, name: data.name, seat_limit: data.seatLimit,
     }).select("id, name, agency_id, seat_limit").single();
-    if (error) throw new Error("Couldn't create the subaccount. Check agency access and available seats.");
+    if (error) throw new Error(agencyActionError(error.message));
     return row;
   });

@@ -3,7 +3,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { clearSession, loadSession, type Session } from "@/lib/session";
 import logo from "@/assets/stride-logo.png.asset.json";
 import { SubaccountSwitcher } from "@/components/SubaccountSwitcher";
-import { useTenant } from "@/lib/tenant-context";
+import { useAgencyAccess, useTenant } from "@/lib/tenant-context";
+import { Building2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 
@@ -35,6 +36,8 @@ export function Logo({ light = false }: { light?: boolean }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const tenant = useTenant();
+  const agencyAccess = useAgencyAccess();
+  const isAgencyAdmin = !!agencyAccess?.agencyIds.length;
   const qc = useQueryClient();
   const [session, setSession] = useState<Session | null>(null);
   useEffect(() => setSession(loadSession()), []);
@@ -56,11 +59,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
+          {isAgencyAdmin && <Button asChild variant="ghost" size="icon" title="Agency seats and roster" aria-label="Agency seats and roster"><Link to="/agency"><Building2 className="h-5 w-5" /></Link></Button>}
           {session && (
             <span className="ml-auto flex items-center gap-2 text-sm font-medium text-primary">
               {session.name}
               <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">
-                {tenant?.isAgencyAdmin ? "Agency Admin" : tenant?.isManager ? "Manager" : "Sales Rep"}
+                {isAgencyAdmin ? "Agency Admin" : tenant?.isManager ? "Manager" : "Sales Rep"}
               </span>
             </span>
           )}

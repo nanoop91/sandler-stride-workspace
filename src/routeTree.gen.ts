@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountsRouteImport } from './routes/accounts'
+import { Route as AgencyRouteImport } from './routes/agency'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
@@ -28,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountsRoute = AccountsRouteImport.update({
   id: '/accounts',
   path: '/accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgencyRoute = AgencyRouteImport.update({
+  id: '/agency',
+  path: '/agency',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -74,6 +80,7 @@ const ApiOauthGoogleReturnRoute = ApiOauthGoogleReturnRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/accounts': typeof AccountsRoute
+  '/agency': typeof AgencyRoute
   '/dashboard': typeof DashboardRoute
   '/team': typeof TeamRoute
   '/workspace': typeof WorkspaceRouteWithChildren
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/accounts': typeof AccountsRoute
+  '/agency': typeof AgencyRoute
   '/dashboard': typeof DashboardRoute
   '/team': typeof TeamRoute
   '/workspace/$id': typeof WorkspaceIdRoute
@@ -98,6 +106,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/accounts': typeof AccountsRoute
+  '/agency': typeof AgencyRoute
   '/dashboard': typeof DashboardRoute
   '/team': typeof TeamRoute
   '/workspace': typeof WorkspaceRouteWithChildren
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/accounts'
+    | '/agency'
     | '/dashboard'
     | '/team'
     | '/workspace'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/accounts'
+    | '/agency'
     | '/dashboard'
     | '/team'
     | '/workspace/$id'
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/accounts'
+    | '/agency'
     | '/dashboard'
     | '/team'
     | '/workspace'
@@ -148,6 +160,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountsRoute: typeof AccountsRoute
+  AgencyRoute: typeof AgencyRoute
   DashboardRoute: typeof DashboardRoute
   TeamRoute: typeof TeamRoute
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/accounts'
       fullPath: '/accounts'
       preLoaderRoute: typeof AccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agency': {
+      id: '/agency'
+      path: '/agency'
+      fullPath: '/agency'
+      preLoaderRoute: typeof AgencyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -250,6 +270,7 @@ const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountsRoute: AccountsRoute,
+  AgencyRoute: AgencyRoute,
   DashboardRoute: DashboardRoute,
   TeamRoute: TeamRoute,
   WorkspaceRoute: WorkspaceRouteWithChildren,
