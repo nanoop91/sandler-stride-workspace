@@ -2,6 +2,10 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { clearSession, loadSession, type Session } from "@/lib/session";
 import logo from "@/assets/stride-logo.png.asset.json";
+import { SubaccountSwitcher } from "@/components/SubaccountSwitcher";
+import { useTenant } from "@/lib/tenant-context";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 
 const tabs = [
   { to: "/dashboard", label: "Dashboard" },
@@ -30,6 +34,8 @@ export function Logo({ light = false }: { light?: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const tenant = useTenant();
+  const qc = useQueryClient();
   const [session, setSession] = useState<Session | null>(null);
   useEffect(() => setSession(loadSession()), []);
   return (
@@ -37,8 +43,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-10 gap-y-2 px-4 py-3 sm:px-6">
           <Logo />
+          <SubaccountSwitcher />
           <nav className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
-            {[...tabs, ...(session?.role === "manager" ? [{ to: "/team", label: "Team" } as const] : [])].map((t) => (
+            {[...tabs, ...(tenant?.isManager ? [{ to: "/team", label: "Team" } as const] : [])].map((t) => (
               <Link
                 key={t.to}
                 to={t.to}
@@ -53,19 +60,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="ml-auto flex items-center gap-2 text-sm font-medium text-primary">
               {session.name}
               <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">
-                {session.role === "manager" ? "Manager" : "Sales Rep"}
+                {tenant?.isAgencyAdmin ? "Agency Admin" : tenant?.isManager ? "Manager" : "Sales Rep"}
               </span>
             </span>
           )}
-          <button
+          <Button variant="ghost"
             onClick={async () => {
+              await qc.cancelQueries();
+              qc.clear();
               await clearSession();
               navigate({ to: "/", replace: true });
             }}
             className={`${session ? "" : "ml-auto "}text-sm text-muted-foreground hover:text-primary`}
           >
             Sign out
-          </button>
+          </Button>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>

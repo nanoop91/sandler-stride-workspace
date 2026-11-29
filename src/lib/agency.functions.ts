@@ -2,6 +2,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
+export const getTenantContext = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const [home, memberships, roles] = await Promise.all([
+      supabase.rpc("user_company", { _user_id: userId }),
+      supabase.from("agency_members").select("agency_id, role").eq("user_id", userId).eq("role", "agency_admin").limit(100),
+      supabase.from("user_roles").select("role").eq("user_id", userId),
+    ]);
+    if (home.error || memberships.error || roles.error) throw new Error("Couldn't verify account access.");
+    const { resolveCompany } = await import("@/lib/tenant.server");
+    const company = home.data ? await resolveCompany(supabase, userId, home.data) : null;
+    return { userId, homeCompanyId: company?.id ?? null, company, agencyIds: memberships.data.map((m) => m.agency_id), isManager: roles.data.some((r) => r.role === "manager") };
+  });
+
 // Foundations for the upcoming switcher and allocation screens. No privileged client.
 export const listSubaccounts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -27,9 +42,15 @@ export const selectSubaccount = createServerFn({ method: "POST" })
   .inputValidator((input: { companyId: string }) => z.object({ companyId: z.uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { resolveCompany } = await import("@/lib/tenant.server");
-    // Return a validated selection. The next UI phase passes its id on each read/write,
-    // rather than changing a global database session or another tab's context.
-    return resolveCompany(context.supabase, context.userId, data.companyId);
+    const { data: membership, error } = await context.supabase.from("agency_members")
+      .select("agency_id").eq("user_id", context.userId).eq("role", "agency_admin").limit(100);
+    if (error || !membership?.length) throw new Error("Only agency administrators can switch subaccounts.");
+    const company = await resolveCompany(context.supabase, context.userId, data.companyId);
+    // Home company is allowed as a return destination; other choices must belong to
+    // an agency administered by the caller, even if another membership exists.
+    const { data: home } = await context.supabase.rpc("user_company", { _user_id: context.userId });
+    if (company.id !== home && !membership.some((m) => m.agency_id === company.agency_id)) throw new Error("You don't have access to this subaccount.");
+    return company;
   });
 
 export const createSubaccount = createServerFn({ method: "POST" })
