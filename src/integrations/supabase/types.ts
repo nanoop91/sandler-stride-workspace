@@ -184,6 +184,38 @@ export type Database = {
           },
         ]
       }
+      cookbooks: {
+        Row: {
+          company_id: string
+          state: Json
+          targets_updated_by: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          state?: Json
+          targets_updated_by?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          state?: Json
+          targets_updated_by?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cookbooks_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_setup_drafts: {
         Row: {
           account_id: string

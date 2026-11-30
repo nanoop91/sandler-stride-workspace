@@ -21,7 +21,8 @@ export function useAccountCookbook(clientId: string) {
     on();
     window.addEventListener(PING, on);
     window.addEventListener("focus", on);
-    return () => { window.removeEventListener(PING, on); window.removeEventListener("focus", on); };
+    window.addEventListener("stride-cookbook-remote", on);
+    return () => { window.removeEventListener(PING, on); window.removeEventListener("focus", on); window.removeEventListener("stride-cookbook-remote", on); };
   }, []);
   const wk = weekKey(new Date());
   const counts = s[clientId]?.[wk] ?? {};

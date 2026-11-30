@@ -18,7 +18,12 @@ export function Cookbook() {
   const [mode, setMode] = useState<"week" | "month">("week");
   const [month, setMonth] = useState(() => monthKey(new Date()));
 
-  useEffect(() => { setState(load()); setReady(true); }, []);
+  useEffect(() => {
+    setState(load()); setReady(true);
+    const on = () => setState(load());
+    window.addEventListener("stride-cookbook-remote", on);
+    return () => window.removeEventListener("stride-cookbook-remote", on);
+  }, []);
   useEffect(() => { if (ready) save(state); }, [state, ready]);
 
   const log = state.weeks[week] ?? {};

@@ -7,6 +7,7 @@ import { useAgencyAccess, useTenant } from "@/lib/tenant-context";
 import { Building2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { CookbookSync } from "@/components/CookbookSync";
 
 const tabs = [
   { to: "/dashboard", label: "Dashboard" },
@@ -81,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-6 py-8">{tenant && <CookbookSync />}{children}</main>
     </div>
   );
 }

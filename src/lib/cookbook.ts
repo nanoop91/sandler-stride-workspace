@@ -1,5 +1,5 @@
 // Sandler cookbook: user-defined weekly behavior metrics with weights.
-// Stored in the browser for now; swap load/save for a backend later.
+// Each rep's cookbook lives in the cloud; the browser keeps a tenant-scoped cache (see CookbookSync).
 import { tenantStorageKey } from "@/lib/tenant-storage";
 export type Metric = { id: string; name: string; target: number; weight: number };
 export type WeekLog = Record<string, number[]>; // metricId -> Mon..Fri counts
@@ -43,7 +43,19 @@ export function load(): CookbookState {
     return defaultState;
   }
 }
-export const save = (s: CookbookState) => localStorage.setItem(tenantStorageKey(KEY), JSON.stringify(s));
+/** Local cache write; CookbookSync pushes "stride-cookbook-local" changes to the cloud. */
+export const save = (s: CookbookState) => {
+  const next = JSON.stringify(s);
+  if (localStorage.getItem(tenantStorageKey(KEY)) === next) return;
+  localStorage.setItem(tenantStorageKey(KEY), next);
+  window.dispatchEvent(new Event("stride-cookbook-local"));
+};
+/** Replaces the cache with the cloud copy and tells open views to reload. */
+export const hydrate = (s: CookbookState) => {
+  localStorage.setItem(tenantStorageKey(KEY), JSON.stringify(s));
+  window.dispatchEvent(new Event("stride-cookbook-remote"));
+};
+export const hasLocal = () => localStorage.getItem(tenantStorageKey(KEY)) !== null;
 
 /** Workdays (Mon–Fri) of a month, each mapped to its week log slot. month = "YYYY-MM". */
 export function monthDays(month: string) {

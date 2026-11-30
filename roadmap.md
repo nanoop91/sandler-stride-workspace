@@ -12,6 +12,7 @@
 - 8. Handoff docs
 
 ## Done
+- Cloud cookbooks: each rep's own behaviors, targets, weights and daily logs saved per company across devices; Team tab shows real reps with manager target/weight adjustments. Per-client workspace tallies remain browser-only.
 - 6. Company Resources file uploads: private per-company storage, 25 MB PDF/Office/text/image files, replacing a file keeps older versions, short-lived download links; rep access limited to published, rep-visible resources. Unit tests pass; live upload in the browser not yet exercised.
 - Google Calendar safety re-enablement: explicit popup consent, reconnect states, bounded non-blocking reads, user/company-isolated caches, refresh control, and all-day handling; 28 tests passed and a temporary rep used Dashboard/Accounts/Workspace and saved a manual event without Calendar consent. No background HTTP schedules exist. Live OAuth verification remains blocked by the provider's organization-only audience.
 - HighLevel/HubSpot setup drafts: manager/agency-admin-only company-scoped cloud settings, editable example stage mappings and mapping preview; verified permissions, provider/company isolation, save/reload, and mobile dialog. No credentials stored, live requests, imported records, or writeback.
