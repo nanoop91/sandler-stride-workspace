@@ -4,9 +4,9 @@
 - CRM Option A completion: secure credential connection, live pipeline verification and synchronization for HighLevel/HubSpot await CRM access/credentials; current phase saves nonsecret setup drafts only.
 - 2. Pursuit Navigator: full 19 criteria, mitigation fields, saved to database, manager review (needs the 19 criteria list)
 - Growth Academy direct lesson URLs: internal information unavailable until client handoff; recommendations open the Academy homepage meanwhile.
-- Agency onboarding: invitation emails and manager-role assignment; current roster console assigns confirmed existing sales reps only.
+- Agency onboarding: copyable invite links for agency admins, client managers and reps are live; Stride does not send invitation emails.
 - Shared CRM/cookbook/Pursuit reporting: move browser-only data into shared storage before adding these metrics to agency rollups.
-- First agency administrator: tiffany.koettel@sandler.com needs a Stride account before access can be assigned (no existing account found; no invitation sent).
+- First agency administrator: invite link created for tiffany.koettel@sandler.com (expires in 30 days); the user must send it to her.
 - Google Calendar live OAuth verification: blocked by Google org_internal (OAuth owner must allow External users or use an organization account); safeguards are enabled, but live event readback awaits successful consent.
 - 7. GoHighLevel live sync, Humantic API
 - Handoff docs: done (docs/handoff.md); update as open items close.

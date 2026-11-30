@@ -16,7 +16,7 @@ const AgencyAccessContext = createContext<Access | null>(null);
 export const useAgencyAccess = () => useContext(AgencyAccessContext);
 
 export function TenantProvider({ children }: { children: ReactNode }) {
-  const publicPage = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const publicPage = useRouterState({ select: (s) => s.location.pathname === "/" || s.location.pathname === "/invite" });
   const agencyPage = useRouterState({ select: (s) => s.location.pathname === "/agency" || s.location.pathname === "/portfolio" });
   const navigate = useNavigate();
   const qc = useQueryClient();

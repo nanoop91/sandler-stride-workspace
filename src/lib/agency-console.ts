@@ -19,3 +19,22 @@ export function agencyActionError(message: string): string {
   if (message.includes("Only sales reps")) return "Managers and agency administrators cannot be reassigned as reps.";
   return "The change could not be saved. Check agency access and try again.";
 }
+export const inviteRole = z.enum(["agency_admin", "manager", "rep"]);
+export type InviteRole = z.infer<typeof inviteRole>;
+export const inviteListSchema = z.array(z.object({
+  id: z.string(), email: z.string(), role: inviteRole, token: z.string(), companyName: z.string().nullable(),
+  createdAt: z.string(), expiresAt: z.string(), expired: z.boolean(),
+}));
+export const inviteRoleLabel: Record<InviteRole, string> = { agency_admin: "Agency administrator", manager: "Client manager", rep: "Sales rep" };
+
+export function inviteError(message: string): string {
+  if (message.includes("open invitation already exists")) return "This email already has an open invitation. Revoke it first to send a new one.";
+  if (message.includes("No available seats")) return "This subaccount has no free seats (pending invitations count). Increase its allocation first.";
+  if (message.includes("Choose a client subaccount")) return "Choose a client subaccount for managers and reps.";
+  if (message.includes("Invalid email")) return "Enter a valid email address.";
+  if (message.includes("different email")) return "This invitation is for a different email address.";
+  if (message.includes("Confirm your email")) return "Confirm your email first, then open the invite link again.";
+  if (message.includes("another company")) return "This account already belongs to another company.";
+  if (message.includes("no longer valid")) return "This invitation has expired or was revoked. Ask your administrator for a new link.";
+  return "The invitation could not be saved. Check agency access and try again.";
+}

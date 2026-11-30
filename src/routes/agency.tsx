@@ -14,6 +14,7 @@ import { useAgencyAccess } from "@/lib/tenant-context";
 import { createSubaccount, getAgencyOverview } from "@/lib/agency.functions";
 import { readAgencyConsole, readAgencyRoster, saveAgencyPool, saveSubaccountSeats, assignAgencyRep, setAgencyMemberActive } from "@/lib/agency-console.functions";
 import type { AgencyCompany } from "@/lib/agency-console";
+import { AgencyInvites } from "@/components/AgencyInvites";
 
 export const Route = createFileRoute("/agency")({
   head: () => ({ meta: [
@@ -97,6 +98,7 @@ function AgencyDetail({ agencyId, userId }: { agencyId: string; userId: string }
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold text-primary">Client subaccounts <span className="ml-2 text-sm font-normal text-muted-foreground">{data.total}</span></h2><Button onClick={() => open({ kind: "create" })}><Plus className="mr-2 h-4 w-4" />New subaccount</Button></div>
     {!data.companies.length ? <div className="border-y border-border py-14 text-center"><Building2 className="mx-auto mb-4 h-8 w-8 text-accent" /><p className="font-semibold text-primary">No client subaccounts yet</p></div> : <div className="overflow-x-auto"><table className="w-full min-w-[580px] text-left text-sm"><thead className="border-b border-border text-xs uppercase text-muted-foreground"><tr><th className="py-3">Client</th><th>Active / seats</th><th>Available</th><th className="text-right">Manage</th></tr></thead><tbody>{data.companies.map((c) => <tr key={c.id} className={`border-b border-border ${company?.id === c.id ? "bg-secondary/50" : ""}`}><td className="py-4 pr-4 font-semibold text-primary">{c.name}</td><td className="tabular-nums">{c.active} / {c.seatLimit}</td><td className="tabular-nums text-muted-foreground">{c.seatLimit - c.active}</td><td><div className="flex justify-end gap-2"><Button variant="ghost" size="icon" title={`Edit seats for ${c.name}`} aria-label={`Edit seats for ${c.name}`} onClick={() => open({ kind: "seats", company: c })}><Settings2 className="h-4 w-4" /></Button><Button variant="outline" size="sm" aria-label={`Roster for ${c.name}`} onClick={() => { setCompanyId(c.id); setRosterPage(0); }}><Users className="mr-2 h-4 w-4" />Roster</Button></div></td></tr>)}</tbody></table></div>}
     <Pager page={page} total={data.total} setPage={(p) => { setPage(p); setCompanyId(""); }} />
+    <AgencyInvites agencyId={agencyId} userId={userId} companies={data.companies} />
     {company && <section className="mt-10 border-t border-border pt-6"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-bold text-primary">{company.name} · Roster</h2><Button variant="outline" onClick={() => open({ kind: "assign", company })}><UserPlus className="mr-2 h-4 w-4" />Assign rep</Button></div>
       {members.isPending && <p role="status">Loading roster…</p>}
       {members.error && <div><p role="alert" className="text-sm text-destructive">Couldn't load this roster.</p><Button variant="ghost" onClick={() => void members.refetch()}>Try again</Button></div>}

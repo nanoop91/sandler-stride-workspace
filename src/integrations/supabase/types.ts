@@ -35,6 +35,66 @@ export type Database = {
         }
         Relationships: []
       }
+      agency_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          agency_id: string
+          company_id: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          revoked_at: string | null
+          role: string
+          token: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          agency_id: string
+          company_id?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          revoked_at?: string | null
+          role: string
+          token?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          agency_id?: string
+          company_id?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          revoked_at?: string | null
+          role?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_invitations_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agency_invitations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agency_members: {
         Row: {
           agency_id: string
@@ -393,6 +453,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_invite: { Args: { _token: string }; Returns: Json }
       accessible_company_ids: { Args: never; Returns: string[] }
       admin_agency_ids: { Args: never; Returns: string[] }
       agency_assign_rep: {
@@ -403,6 +464,17 @@ export type Database = {
         Args: { _agency_id: string; _page?: number }
         Returns: Json
       }
+      agency_create_invite: {
+        Args: {
+          _agency_id: string
+          _company_id: string
+          _email: string
+          _role: string
+        }
+        Returns: Json
+      }
+      agency_list_invites: { Args: { _agency_id: string }; Returns: Json }
+      agency_revoke_invite: { Args: { _invite_id: string }; Returns: undefined }
       agency_roster: {
         Args: { _company_id: string; _page?: number }
         Returns: Json
@@ -418,6 +490,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      invite_preview: { Args: { _token: string }; Returns: Json }
       managed_company_ids: { Args: never; Returns: string[] }
       user_company: { Args: { _user_id: string }; Returns: string }
     }
