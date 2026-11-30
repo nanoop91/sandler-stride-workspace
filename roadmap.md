@@ -9,7 +9,7 @@
 - First agency administrator: tiffany.koettel@sandler.com needs a Stride account before access can be assigned (no existing account found; no invitation sent).
 - Google Calendar live OAuth verification: blocked by Google org_internal (OAuth owner must allow External users or use an organization account); safeguards are enabled, but live event readback awaits successful consent.
 - 7. GoHighLevel live sync, Humantic API
-- 8. Handoff docs
+- Handoff docs: done (docs/handoff.md); update as open items close.
 
 ## Done
 - Cloud cookbooks: each rep's own behaviors, targets, weights and daily logs saved per company across devices; Team tab shows real reps with manager target/weight adjustments. Per-client workspace tallies remain browser-only.
