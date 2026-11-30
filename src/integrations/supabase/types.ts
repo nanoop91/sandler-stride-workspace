@@ -219,6 +219,60 @@ export type Database = {
           },
         ]
       }
+      resource_files: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          mime: string
+          name: string
+          path: string
+          resource_id: string
+          size: number
+          uploaded_by: string
+          version: number
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          mime: string
+          name: string
+          path: string
+          resource_id: string
+          size: number
+          uploaded_by?: string
+          version: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          mime?: string
+          name?: string
+          path?: string
+          resource_id?: string
+          size?: number
+          uploaded_by?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_files_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_files_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resources: {
         Row: {
           ai_approved: boolean

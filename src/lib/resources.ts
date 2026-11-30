@@ -20,7 +20,32 @@ export type Resource = {
   ai_approved: boolean;
   created_by: string;
   updated_at: string;
+  files?: ResourceFile[];
 };
+
+export type ResourceFile = { id: string; name: string; size: number; mime: string; version: number; path: string; created_at: string };
+
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+export const FILE_TYPES: Record<string, string> = {
+  "application/pdf": "PDF", "application/msword": "DOC", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+  "application/vnd.ms-powerpoint": "PPT", "application/vnd.openxmlformats-officedocument.presentationml.presentation": "PPTX",
+  "application/vnd.ms-excel": "XLS", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX",
+  "text/plain": "TXT", "text/csv": "CSV", "image/png": "PNG", "image/jpeg": "JPG",
+};
+
+/** Returns an error message, or null when the file can be uploaded. */
+export function checkFile(f: { size: number; type: string }) {
+  if (!FILE_TYPES[f.type]) return "Use a PDF, Word, PowerPoint, Excel, text, CSV, PNG or JPG file.";
+  if (f.size <= 0) return "This file is empty.";
+  if (f.size > MAX_FILE_BYTES) return "Files must be 25 MB or smaller.";
+  return null;
+}
+
+/** Newest version first. */
+export const latestFile = (r: Pick<Resource, "files">) => [...(r.files ?? [])].sort((a, b) => b.version - a.version)[0] ?? null;
+export const nextVersion = (files: Pick<ResourceFile, "version">[]) => files.reduce((m, f) => Math.max(m, f.version), 0) + 1;
+export const safeFileName = (n: string) => n.replace(/[^\w.\- ]+/g, "_").slice(-120) || "file";
+export const formatBytes = (b: number) => b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`;
 
 export type Match = { resource: Resource; reason: string };
 

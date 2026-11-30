@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { Panel } from "@/components/AppShell";
 import { getResource } from "@/lib/resources.functions";
 import { useTenant } from "@/lib/tenant-context";
+import { ResourceFileButton } from "@/components/ResourceFileButton";
+import { formatBytes } from "@/lib/resources";
 
 export const Route = createFileRoute("/workspace/resources_/$rid")({
   head: () => ({
@@ -39,6 +41,22 @@ function ResourcePage() {
             <a href={data.url} target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Open link</a>
           ) : (
             <div className="mt-5 whitespace-pre-wrap text-sm leading-relaxed">{data.body}</div>
+          )}
+          {!!data.files?.length && (
+            <div className="mt-6 border-t border-border pt-4">
+              <h2 className="text-sm font-bold text-primary">Files</h2>
+              <ul className="mt-2 space-y-2">
+                {[...data.files].sort((a, b) => b.version - a.version).map((f, i) => (
+                  <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{f.name}</p>
+                      <p className="text-xs text-muted-foreground">v{f.version}{i === 0 ? " · current" : ""} · {formatBytes(f.size)} · {new Date(f.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <ResourceFileButton file={f} label={i === 0 ? "Download" : "Older version"} subtle={i !== 0} />
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <p className="mt-6 text-xs text-muted-foreground">Updated {new Date(data.updated_at).toLocaleDateString()}</p>
         </Panel>

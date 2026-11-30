@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { CATEGORIES, type Resource } from "@/lib/resources";
+import { CATEGORIES, FILE_TYPES, MAX_FILE_BYTES, nextVersion, type Resource } from "@/lib/resources";
 
-const COLS = "id, kind, title, description, category, tags, stage, body, url, status, visible_to_reps, ai_approved, created_by, updated_at";
+const COLS = "id, kind, title, description, category, tags, stage, body, url, status, visible_to_reps, ai_approved, created_by, updated_at, files:resource_files(id, name, size, mime, version, path, created_at)";
 
 // Row-level rules decide visibility: reps only get published + visible rows of their company.
 export const listResources = createServerFn({ method: "GET" })
@@ -26,7 +26,7 @@ export const getResource = createServerFn({ method: "GET" })
     return (row as Resource | null) ?? null;
   });
 
-export type ResourceInput = Omit<Resource, "id" | "created_by" | "updated_at"> & { id?: string; companyId?: string };
+export type ResourceInput = Omit<Resource, "id" | "created_by" | "updated_at" | "files"> & { id?: string; companyId?: string };
 
 export const saveResource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -55,4 +55,45 @@ export const saveResource = createServerFn({ method: "POST" })
     const { data: ins, error } = await supabase.from("resources").insert({ ...row, company_id: company.id, created_by: userId }).select("id").single();
     if (error) throw new Error("Couldn't save.");
     return { id: ins.id };
+  });
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+// Records an uploaded object as the next version; RLS checks the manager and company folder.
+export const recordResourceFile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { resourceId: string; companyId: string; path: string; name: string; size: number; mime: string }) => {
+    if (!UUID.test(d.resourceId) || !UUID.test(d.companyId)) throw new Error("Invalid resource.");
+    if (!d.path.startsWith(`${d.companyId}/`) || d.path.includes("..")) throw new Error("Invalid file location.");
+    if (!FILE_TYPES[d.mime] || d.size <= 0 || d.size > MAX_FILE_BYTES) throw new Error("Unsupported file.");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { resolveCompany, requireCompanyManager } = await import("@/lib/tenant.server");
+    const company = await resolveCompany(supabase, userId, data.companyId);
+    await requireCompanyManager(supabase, company.id);
+    const { data: existing, error: e1 } = await supabase.from("resource_files").select("version").eq("resource_id", data.resourceId);
+    if (e1) throw new Error("Couldn't attach the file.");
+    const { error } = await supabase.from("resource_files").insert({
+      resource_id: data.resourceId, company_id: company.id, path: data.path, name: data.name.slice(0, 200),
+      size: data.size, mime: data.mime, version: nextVersion(existing ?? []), uploaded_by: userId,
+    });
+    if (error) throw new Error("Couldn't attach the file.");
+    return { ok: true };
+  });
+
+// Short-lived download link; storage RLS decides whether this user may read the file.
+export const getResourceFileUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { path: string }) => {
+    if (!d.path || d.path.includes("..")) throw new Error("Invalid file.");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: row } = await context.supabase.from("resource_files").select("name").eq("path", data.path).maybeSingle();
+    if (!row) throw new Error("This file isn't available.");
+    const { data: signed, error } = await context.supabase.storage.from("resource-files").createSignedUrl(data.path, 300, { download: row.name });
+    if (error || !signed) throw new Error("This file isn't available.");
+    return { url: signed.signedUrl };
   });

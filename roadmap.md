@@ -8,11 +8,11 @@
 - Shared CRM/cookbook/Pursuit reporting: move browser-only data into shared storage before adding these metrics to agency rollups.
 - First agency administrator: tiffany.koettel@sandler.com needs a Stride account before access can be assigned (no existing account found; no invitation sent).
 - Google Calendar live OAuth verification: blocked by Google org_internal (OAuth owner must allow External users or use an organization account); safeguards are enabled, but live event readback awaits successful consent.
-- 6. Company Resources file uploads + versions
 - 7. GoHighLevel live sync, Humantic API
 - 8. Handoff docs
 
 ## Done
+- 6. Company Resources file uploads: private per-company storage, 25 MB PDF/Office/text/image files, replacing a file keeps older versions, short-lived download links; rep access limited to published, rep-visible resources. Unit tests pass; live upload in the browser not yet exercised.
 - Google Calendar safety re-enablement: explicit popup consent, reconnect states, bounded non-blocking reads, user/company-isolated caches, refresh control, and all-day handling; 28 tests passed and a temporary rep used Dashboard/Accounts/Workspace and saved a manual event without Calendar consent. No background HTTP schedules exist. Live OAuth verification remains blocked by the provider's organization-only audience.
 - HighLevel/HubSpot setup drafts: manager/agency-admin-only company-scoped cloud settings, editable example stage mappings and mapping preview; verified permissions, provider/company isolation, save/reload, and mobile dialog. No credentials stored, live requests, imported records, or writeback.
 - 4c. Executive portfolio: cross-subaccount saved-call performance, prior-period comparisons, gate heat map, coaching priorities and rep drilldowns; verified agency access isolation, filters/reload and mobile layout. Browser-only CRM/cookbook/Pursuit metrics excluded.
